@@ -13,6 +13,8 @@
  *     up past `load`.
  *   - Once the app has rendered into <app>, post `igd-sample-ready`, and the
  *     docs widget hides its indicator.
+ *   - If the docs widget stops waiting first, it posts
+ *     `igd-sample-pending-release`, and the gif shows again until the app renders.
  * A parent that never answers (an older docs page, or one without an indicator)
  * gets the gif back on `load`, when its own indicator would go.
  *
@@ -24,6 +26,7 @@
 
     var PENDING_MESSAGE = 'igd-sample-pending';
     var PENDING_ACK_MESSAGE = 'igd-sample-pending-ack';
+    var PENDING_RELEASE_MESSAGE = 'igd-sample-pending-release';
     var READY_MESSAGE = 'igd-sample-ready';
     // Set on <html> to hide the gif while the docs page shows its indicator.
     var HIDE_ATTR = 'data-igd-host-loading';
@@ -107,9 +110,13 @@
         if (event.source !== window.parent || event.origin !== parentOrigin) {
             return;
         }
-        if (event.data && event.data.type === PENDING_ACK_MESSAGE) {
+        var type = event.data && event.data.type;
+        if (type === PENDING_ACK_MESSAGE) {
             acknowledged = true;
             root.setAttribute(HIDE_ATTR, '');
+        } else if (type === PENDING_RELEASE_MESSAGE) {
+            // The docs indicator timed out before the app rendered.
+            root.removeAttribute(HIDE_ATTR);
         }
     });
 
