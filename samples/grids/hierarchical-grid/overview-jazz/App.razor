@@ -1,0 +1,159 @@
+@using IgniteUI.Blazor.Controls
+
+<div class="container vertical ig-typography">
+    @* Registers the icons that the toolbar and the cell templates in wwwroot/events.js show. *@
+    <IgbIcon @ref="iconRegistrar" hidden></IgbIcon>
+    <div class="container vertical fill">
+        <IgbHierarchicalGrid Class="jazz-grid"
+                             Data="jazzArtists"
+                             PrimaryKey="ID"
+                             RowHeight="54"
+                             AllowFiltering="true"
+                             FilterMode="FilterMode.ExcelStyleFilter"
+                             Moving="true"
+                             ShowExpandAll="true"
+                             SortingOptions="singleSort"
+                             SortingExpressions="sortingExpressions">
+            <IgbGridToolbar>
+                <IgbGridToolbarTitle>Jazz artists catalogue</IgbGridToolbarTitle>
+                <IgbGridToolbarActions>
+                    <IgbInput Class="artist-search" Outlined="true" Placeholder="Search artist" aria-label="Search artist"
+                              InputOcurredScript="JazzSearchArtist">
+                        <IgbIcon slot="prefix" IconName="search" Collection="material" aria-hidden="true"></IgbIcon>
+                        <IgbIconButton slot="suffix" Class="artist-search__clear" Variant="IconButtonVariant.Flat"
+                                       IconName="clear" Collection="material" aria-label="Clear search" hidden></IgbIconButton>
+                    </IgbInput>
+                </IgbGridToolbarActions>
+            </IgbGridToolbar>
+
+            <IgbColumn Field="Artist" Header="Artist" Width="206px" Sortable="true" BodyTemplateScript="JazzArtistTemplate"></IgbColumn>
+            <IgbColumn Field="Style" Header="Style" Width="148px" Sortable="true" BodyTemplateScript="JazzStyleTemplate"></IgbColumn>
+            <IgbColumn Field="Origin" Header="Origin" Width="188px" Sortable="true"></IgbColumn>
+            <IgbColumn Field="Debut" Header="Debut" Width="112px" Sortable="true"></IgbColumn>
+            <IgbColumn Field="Status" Header="Status" Width="124px" Sortable="true" BodyTemplateScript="JazzStatusTemplate"></IgbColumn>
+            <IgbColumn Field="TourStart" Header="Tour Dates" DataType="GridColumnDataType.Date" Width="216px" Sortable="true"
+                       BodyTemplateScript="JazzTourDatesTemplate"></IgbColumn>
+            <IgbColumn Field="AlbumCount" Header="Albums" DataType="GridColumnDataType.Number" Width="132px" Sortable="true"></IgbColumn>
+            <IgbColumn Field="GrammyWins" Header="Grammy Awards" Width="148px" Filterable="false"
+                       BodyTemplateScript="JazzGrammyAwardsTemplate"></IgbColumn>
+            <IgbColumn Field="MonthlyListeners" Header="Monthly Listeners" Width="184px" Sortable="true"
+                       FormatterScript="JazzFormatListeners" BodyTemplateScript="JazzMonthlyListenersTemplate"></IgbColumn>
+            <IgbColumn Field="Rating" Header="Rating" Width="174px" Sortable="true"
+                       FormatterScript="JazzFormatRating" BodyTemplateScript="JazzRatingTemplate"></IgbColumn>
+            <IgbColumn Header="Actions" Width="100px" Filterable="false" BodyTemplateScript="JazzArtistActionsTemplate"></IgbColumn>
+
+            <IgbRowIsland ChildDataKey="Albums"
+                          PrimaryKey="ID"
+                          RowHeight="54"
+                          AllowFiltering="true"
+                          FilterMode="FilterMode.ExcelStyleFilter"
+                          Moving="true"
+                          ShowExpandAll="true"
+                          SortingOptions="singleSort">
+                <IgbColumn Field="Album" Header="Album" Width="286px" Sortable="true" BodyTemplateScript="JazzAlbumTemplate"></IgbColumn>
+                <IgbColumn Field="Released" Header="Released" DataType="GridColumnDataType.Date" Width="150px" Sortable="true"
+                           PipeArgs="datePipeArgs"></IgbColumn>
+                <IgbColumn Field="Award" Header="Awards" Width="190px" Sortable="true" BodyTemplateScript="JazzAwardTemplate"></IgbColumn>
+                <IgbColumn Field="Duration" Header="Duration" DataType="GridColumnDataType.Number" Width="130px" Sortable="true"
+                           FormatterScript="JazzFormatMinutes"></IgbColumn>
+                <IgbColumn Field="Tracks" Header="Tracks" DataType="GridColumnDataType.Number" Width="120px" Sortable="true"></IgbColumn>
+                <IgbColumn Field="Rating" Header="Rating" Width="180px" Sortable="true"
+                           FormatterScript="JazzFormatRating" BodyTemplateScript="JazzRatingTemplate"></IgbColumn>
+                <IgbColumn Field="Format" Header="Format" Width="210px" Sortable="true" BodyTemplateScript="JazzFormatTemplate"></IgbColumn>
+                <IgbColumn Field="Price" Header="Price" DataType="GridColumnDataType.Number" Width="130px" Sortable="true"
+                           FormatterScript="JazzFormatPrice"></IgbColumn>
+                <IgbColumn Field="Sold" Header="Sold" DataType="GridColumnDataType.Number" Width="140px" Sortable="true"
+                           FormatterScript="JazzFormatThousands"></IgbColumn>
+                <IgbColumn Header="Actions" Width="100px" Filterable="false" BodyTemplateScript="JazzAlbumActionsTemplate"></IgbColumn>
+
+                <IgbRowIsland ChildDataKey="Songs"
+                              PrimaryKey="ID"
+                              RowHeight="48"
+                              AllowFiltering="true"
+                              FilterMode="FilterMode.ExcelStyleFilter"
+                              Moving="true"
+                              SortingOptions="singleSort">
+                    <IgbColumn Field="Number" Header="No." DataType="GridColumnDataType.Number" Width="80px" Sortable="true" Filterable="false"
+                               FormatterScript="JazzFormatTrackNumber"></IgbColumn>
+                    <IgbColumn Field="Title" Header="Title" Width="210px" Sortable="true" BodyTemplateScript="JazzTitleTemplate"></IgbColumn>
+                    <IgbColumn Field="Composer" Header="Composer" Width="210px" Sortable="true"></IgbColumn>
+                    <IgbColumn Field="Type" Header="Type" Width="154px" Sortable="true" BodyTemplateScript="JazzTypeTemplate"></IgbColumn>
+                    <IgbColumn Field="Duration" Header="Duration" DataType="GridColumnDataType.Number" Width="110px" Filterable="false"
+                               FormatterScript="JazzFormatSongDuration"></IgbColumn>
+                    <IgbColumn Field="Recorded" Header="Recorded" DataType="GridColumnDataType.Date" Width="140px" Sortable="true"
+                               PipeArgs="datePipeArgs"></IgbColumn>
+                    <IgbColumn Field="Popularity" Header="Popularity" Width="192px" Sortable="true"
+                               FormatterScript="JazzFormatPercent" BodyTemplateScript="JazzPopularityTemplate"></IgbColumn>
+                    <IgbColumn Field="Plays" Header="Plays" DataType="GridColumnDataType.Number" Width="130px" Sortable="true"></IgbColumn>
+                    <IgbColumn Field="Rating" Header="Rating" Width="176px" Sortable="true"
+                               FormatterScript="JazzFormatRating" BodyTemplateScript="JazzRatingTemplate"></IgbColumn>
+                    <IgbColumn Field="Likes" Header="Likes" Width="110px" Sortable="true"
+                               FormatterScript="JazzFormatThousands" BodyTemplateScript="JazzLikesTemplate"></IgbColumn>
+                    <IgbColumn Header="Play" Width="100px" Filterable="false" BodyTemplateScript="JazzPlayTemplate"></IgbColumn>
+                </IgbRowIsland>
+            </IgbRowIsland>
+
+            <IgbPaginator PerPage="10" SelectOptions="pageSizes"></IgbPaginator>
+        </IgbHierarchicalGrid>
+    </div>
+</div>
+
+@code {
+    // The Material icons of the toolbar and the cell templates, as SVG; they take the colour of the text.
+    private const string IconCollection = "material";
+    private const string AlbumIcon = "<svg viewBox='0 0 24 24'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-5.5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z'/></svg>";
+    private const string ClearIcon = "<svg viewBox='0 0 24 24'><path d='M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/></svg>";
+    private const string DateRangeIcon = "<svg viewBox='0 0 24 24'><path d='M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z'/></svg>";
+    private const string DeleteIcon = "<svg viewBox='0 0 24 24'><path d='M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z'/></svg>";
+    private const string FavoriteIcon = "<svg viewBox='0 0 24 24'><path d='m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/></svg>";
+    private const string FavoriteBorderIcon = "<svg viewBox='0 0 24 24'><path d='M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z'/></svg>";
+    private const string MusicNoteIcon = "<svg viewBox='0 0 24 24'><path d='M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z'/></svg>";
+    private const string PauseIcon = "<svg viewBox='0 0 24 24'><path d='M6 19h4V5H6v14zm8-14v14h4V5h-4z'/></svg>";
+    private const string PlayArrowIcon = "<svg viewBox='0 0 24 24'><path d='M8 5v14l11-7z'/></svg>";
+    private const string RepeatIcon = "<svg viewBox='0 0 24 24'><path d='M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z'/></svg>";
+    private const string SearchIcon = "<svg viewBox='0 0 24 24'><path d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/></svg>";
+    private const string ShareIcon = "<svg viewBox='0 0 24 24'><path d='M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z'/></svg>";
+    private const string StarIcon = "<svg viewBox='0 0 24 24'><path d='M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'/></svg>";
+    private const string StarBorderIcon = "<svg viewBox='0 0 24 24'><path d='m22 9.24-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z'/></svg>";
+    private const string StarHalfIcon = "<svg viewBox='0 0 24 24'><path d='m22 9.24-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4V6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z'/></svg>";
+
+    private readonly JazzCatalogueData jazzArtists = new JazzCatalogueData();
+
+    // Single sorting: sorting a column removes the sort of the one sorted before. Set before the
+    // initial sort, because changing the sorting options clears the sort.
+    private readonly IgbSortingOptions singleSort = new IgbSortingOptions { Mode = SortingOptionsMode.Single };
+
+    private readonly IgbSortingExpression[] sortingExpressions =
+    {
+        new IgbSortingExpression { FieldName = "MonthlyListeners", Dir = SortingDirection.Desc, IgnoreCase = true }
+    };
+
+    private readonly IgbColumnPipeArgs datePipeArgs = new IgbColumnPipeArgs { Format = "MMM dd, yyyy" };
+
+    private readonly double[] pageSizes = { 5, 10, 15, 25, 50 };
+
+    private IgbIcon iconRegistrar;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await iconRegistrar.EnsureReady();
+            await iconRegistrar.RegisterIconFromTextAsync("album", AlbumIcon, IconCollection);
+            await iconRegistrar.RegisterIconFromTextAsync("clear", ClearIcon, IconCollection);
+            await iconRegistrar.RegisterIconFromTextAsync("date_range", DateRangeIcon, IconCollection);
+            await iconRegistrar.RegisterIconFromTextAsync("delete", DeleteIcon, IconCollection);
+            await iconRegistrar.RegisterIconFromTextAsync("favorite", FavoriteIcon, IconCollection);
+            await iconRegistrar.RegisterIconFromTextAsync("favorite_border", FavoriteBorderIcon, IconCollection);
+            await iconRegistrar.RegisterIconFromTextAsync("music_note", MusicNoteIcon, IconCollection);
+            await iconRegistrar.RegisterIconFromTextAsync("pause", PauseIcon, IconCollection);
+            await iconRegistrar.RegisterIconFromTextAsync("play_arrow", PlayArrowIcon, IconCollection);
+            await iconRegistrar.RegisterIconFromTextAsync("repeat", RepeatIcon, IconCollection);
+            await iconRegistrar.RegisterIconFromTextAsync("search", SearchIcon, IconCollection);
+            await iconRegistrar.RegisterIconFromTextAsync("share", ShareIcon, IconCollection);
+            await iconRegistrar.RegisterIconFromTextAsync("star", StarIcon, IconCollection);
+            await iconRegistrar.RegisterIconFromTextAsync("star_border", StarBorderIcon, IconCollection);
+            await iconRegistrar.RegisterIconFromTextAsync("star_half", StarHalfIcon, IconCollection);
+        }
+    }
+}
