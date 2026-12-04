@@ -2,21 +2,37 @@
 
 
 <div class="container vertical">
-    <div class="container vertical">
-        <IgbLinearGauge Height="80px" Width="100%"
-                     MinimumValue="0" Value="50"
-                     MaximumValue="100" Interval="10"
-                     LabelInterval="10"
-                     LabelExtent="0.025"
-                     LabelsPreTerminal="0"
-                     LabelsPostInitial="0"
-                     FontBrush="DodgerBlue"
-                     Font="11px Verdana">
+    <div class="container vertical fill">
+        <IgbLinearGauge
+        Name="gauge"
+        @ref="gauge"
+        Height="80px"
+        Width="400px"
+        MinimumValue="0"
+        Value="55"
+        MaximumValue="100"
+        Interval="10"
+        LabelInterval="10"
+        LabelExtent="0.025"
+        LabelsPreTerminal="0"
+        LabelsPostInitial="0"
+        FontBrush="dodgerblue"
+        Font="11px Verdana">
         </IgbLinearGauge>
     </div>
 </div>
 
 @code {
 
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var gauge = this.gauge;
+
+
+
+    }
+
+    private IgbLinearGauge gauge;
 
 }
