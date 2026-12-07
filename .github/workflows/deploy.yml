@@ -1,0 +1,126 @@
+name: Build and Deploy
+
+# Builds the Blazor WebAssembly samples browser (blazor-client, the app the Blazor docs embed) and
+# hands it to IgniteUI/igniteui-actions, which deploys it to S3 behind CloudFront: vnext to
+# staging, master to production. A manual run ("Use workflow from") builds and deploys the branch
+# it runs on; other branches build but do not deploy. The Blazor Server samples browser
+# (IgBlazorSamples.Server) is no longer deployed.
+on:
+  push:
+    branches:
+      - vnext
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per branch at a time, so a branch's pushes deploy in order.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: igniteui-blazor-examples/browser
+
+    steps:
+      # The gulp tasks find the samples relative to the repository's folder name.
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: igniteui-blazor-examples
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.x
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: '10.x'
+
+      # Copies the samples into the client app; the CI variant sets <base href="/blazor-client/">.
+      - name: Copy the samples into the samples browser
+        working-directory: igniteui-blazor-examples/browser/IgBlazorSamples.Gulp
+        run: |
+          npm ci
+          npx gulp copySamplesToClientCI
+
+      # Swap the trial packages for their licensed builds, same versions:
+      #   IgniteUI.Blazor.Trial → IgniteUI.Blazor, IgniteUI.Blazor.Documents.*.Trial → …
+      - name: Use the licensed Ignite UI packages
+        env:
+          NUGET_API_KEY: ${{ secrets.PACKAGES_INFRAGISTICS_COM_NUGET_API_KEY }}
+        run: |
+          dotnet nuget add source https://packages.infragistics.com/nuget/licensed/v3/index.json \
+            -n InfragisticsLicensed -u api -p "$NUGET_API_KEY" --store-password-in-clear-text
+          sed -i -E 's/Include="(IgniteUI\.Blazor[A-Za-z.]*)\.Trial"/Include="\1"/' IgBlazorSamples.Client/IgBlazorSamples.Client.csproj
+          grep -n 'Include="IgniteUI' IgBlazorSamples.Client/IgBlazorSamples.Client.csproj
+
+      - name: Publish the app
+        run: dotnet publish IgBlazorSamples.Client/IgBlazorSamples.Client.csproj --configuration Release --output "$RUNNER_TEMP/publish"
+
+      # publish/wwwroot is the whole static site. The deploy deletes from S3 whatever the build no
+      # longer has, so a broken build must not leave here. igniteui-actions checks it again.
+      - name: Check the build produced the app
+        env:
+          SITE: ${{ runner.temp }}/publish/wwwroot
+        run: |
+          test -f "$SITE/index.html" || { echo "::error::$SITE/index.html is missing"; exit 1; }
+          grep -q '<base href="/blazor-client/"' "$SITE/index.html" || {
+            echo "::error::$SITE/index.html is not built for /blazor-client/"; exit 1; }
+          test -d "$SITE/_framework" || { echo "::error::$SITE/_framework is missing"; exit 1; }
+          echo "$(find "$SITE" -type f | wc -l) files"
+
+      - name: Upload the site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-blazor-client
+          path: ${{ runner.temp }}/publish/wwwroot
+          # igniteui-actions downloads it later, possibly after waiting for an earlier deploy.
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: true
+          # A re-run of this job finds the first attempt's artifact still on the run.
+          overwrite: true
+
+      # Only vnext (staging) and master (production) deploy. igniteui-actions checks this run
+      # again (repository, workflow, branch, commit) and decides the S3 folder from the app name.
+      - name: Get a token for igniteui-actions
+        if: github.ref == 'refs/heads/vnext' || github.ref == 'refs/heads/master'
+        id: app-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ secrets.IGNITEUI_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.IGNITEUI_GITHUB_APP_PRIVATE_KEY }}
+          owner: IgniteUI
+          repositories: igniteui-actions
+          # A dispatch needs only this; without it the token gets every permission the App has.
+          permission-contents: write
+
+      - name: Start the deploy in IgniteUI/igniteui-actions
+        if: github.ref == 'refs/heads/vnext' || github.ref == 'refs/heads/master'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          APP: blazor-client
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          script: |
+            await github.rest.repos.createDispatchEvent({
+              owner: 'IgniteUI',
+              repo: 'igniteui-actions',
+              event_type: 'igniteui-samples-s3-cd',
+              client_payload: {
+                app: process.env.APP,
+                run_id: String(context.runId),
+                repository: context.repo.owner + '/' + context.repo.repo,
+                calling_branch: context.ref,
+                sha: context.sha,
+              },
+            });
