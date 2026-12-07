@@ -1,0 +1,220 @@
+/*
+CSS styles are loaded from the shared CSS file located at:
+https://dl.infragistics.com/x/css//samples/
+*/
+
+/* The grid takes the theme's font family, not the font of the page around it. */
+.workload-grid {
+    --ig-size: var(--ig-size-medium);
+    font-family: var(--ig-font-family);
+}
+
+/* Cell icons keep one size, whatever the size of the grid. */
+.workload-grid igc-icon {
+    --ig-icon-size: 18px;
+}
+
+.workload-grid .name,
+.workload-grid .status,
+.workload-grid .projects,
+.workload-grid .workload,
+.workload-grid .rating,
+.workload-grid .location {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.workload-grid .name {
+    gap: 12px;
+}
+
+.workload-grid .name__avatar {
+    --ig-avatar-size: 40px;
+
+    flex: none;
+}
+
+/* Departments and teams show their icon on a grey square. */
+.workload-grid .name__avatar--group {
+    --ig-avatar-background: var(--ig-gray-300);
+    --ig-avatar-color: var(--ig-gray-800);
+}
+
+.workload-grid .name__icon {
+    --ig-icon-size: 24px;
+}
+
+.workload-grid .name__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.workload-grid .name__primary,
+.workload-grid .name__secondary,
+.workload-grid .status__text,
+.workload-grid .location__text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* The subtitle 2 type style of the theme. */
+.workload-grid .name__primary {
+    font-family: var(--ig-subtitle-2-font-family, var(--ig-font-family));
+    font-size: var(--ig-subtitle-2-font-size);
+    font-weight: var(--ig-subtitle-2-font-weight);
+    line-height: var(--ig-subtitle-2-line-height);
+    letter-spacing: var(--ig-subtitle-2-letter-spacing);
+    color: var(--ig-gray-900);
+}
+
+/* The caption type style of the theme, a shade lighter than the text. */
+.workload-grid .name__secondary {
+    font-family: var(--ig-caption-font-family, var(--ig-font-family));
+    font-size: var(--ig-caption-font-size);
+    font-weight: var(--ig-caption-font-weight);
+    line-height: var(--ig-caption-line-height);
+    letter-spacing: var(--ig-caption-letter-spacing);
+    color: var(--ig-gray-700);
+}
+
+/*
+ * The status dots take one palette colour per status: a dark shade on a light surface and a lighter
+ * shade of the same colour on a dark one, so that they keep their contrast against the row.
+ */
+.workload-grid .status {
+    gap: 8px;
+}
+
+.workload-grid .status__dot {
+    --ig-badge-dot-size: 8px;
+    --ig-badge-elevation: var(--ig-elevation-0);
+    --ig-badge-background-color: var(--status-color);
+}
+
+.workload-grid .status__dot[data-status="Available"] {
+    --status-color: var(--ig-success-900);
+}
+
+.workload-grid .status__dot[data-status="At capacity"] {
+    --status-color: var(--ig-warn-500);
+}
+
+.workload-grid .status__dot[data-status="Overloaded"] {
+    --status-color: var(--ig-error-700);
+}
+
+.workload-grid .projects {
+    gap: 6px;
+}
+
+/* Outlined chips in the colour of the text. */
+.workload-grid .project-chip {
+    --ig-chip-border-color: var(--ig-gray-900);
+    --ig-chip-hover-border-color: var(--ig-gray-900);
+    --ig-chip-focus-border-color: var(--ig-gray-900);
+}
+
+.workload-grid .workload {
+    flex: 1;
+    gap: 10px;
+}
+
+/* A neutral bar: the workload is a measure, and the Status column tells how it stands. */
+.workload-grid .workload__bar {
+    --ig-linear-bar-fill-color-default: var(--ig-gray-700);
+    --ig-linear-bar-track-color: var(--ig-gray-300);
+
+    flex: 1;
+    min-width: 0;
+}
+
+.workload-grid .workload__value {
+    flex: none;
+}
+
+/* One bar a week, this week last, on a scale of 0 to 150 % of the row's capacity. */
+.workload-grid .weekly-hours {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    width: 112px;
+    height: 30px;
+}
+
+.workload-grid .weekly-hours__bar {
+    flex: 1;
+    background: var(--ig-gray-500);
+}
+
+.workload-grid .rating {
+    gap: 2px;
+}
+
+/* Each star is an outline under a full star, which shows whole, as its first half or not at all. */
+.workload-grid .rating__star {
+    position: relative;
+    display: flex;
+}
+
+.workload-grid .rating__outline {
+    color: var(--ig-gray-600);
+}
+
+.workload-grid .rating__fill {
+    position: absolute;
+    inset: 0;
+    color: var(--ig-warn-500);
+}
+
+.workload-grid .rating__star[data-star="half"] .rating__fill {
+    clip-path: inset(0 50% 0 0);
+}
+
+.workload-grid .rating__star[data-star="empty"] .rating__fill {
+    visibility: hidden;
+}
+
+.workload-grid .rating__value {
+    margin-inline-start: 6px;
+    color: var(--ig-gray-700);
+}
+
+.workload-grid .location {
+    gap: 6px;
+}
+
+.workload-grid .location__icon {
+    color: var(--ig-gray-700);
+}
+
+/*
+ * Centred across the whole cell, padding included: two stock icon buttons can be wider than the
+ * cell's content box. Flat icon buttons are primary-coloured in some themes, which fades on hovered
+ * and selected rows, so the icons take the colour of the text.
+ */
+.workload-grid .actions {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+    gap: 4px;
+}
+
+.workload-grid .actions igc-icon-button {
+    --action-color: var(--ig-gray-900);
+    --ig-flat-icon-button-foreground: var(--action-color);
+    --ig-flat-icon-button-hover-foreground: var(--action-color);
+    --ig-flat-icon-button-focus-foreground: var(--action-color);
+    --ig-flat-icon-button-focus-hover-foreground: var(--action-color);
+    --ig-flat-icon-button-active-foreground: var(--action-color);
+
+    flex: none;
+}
+
+/* The Excel-style filter menu keeps the medium size, so that it fits in the sample's height. */
+.workload-grid igx-grid-excel-style-filtering {
+    --ig-size: var(--ig-size-medium);
+}

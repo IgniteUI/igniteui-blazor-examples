@@ -1,0 +1,90 @@
+@using IgniteUI.Blazor.Controls
+
+<div class="container vertical ig-typography">
+    @* Registers the icons that the cell templates in wwwroot/events.js show. *@
+    <IgbIcon @ref="iconRegistrar" hidden></IgbIcon>
+    <div class="container vertical fill">
+        <IgbTreeGrid Class="workload-grid"
+                     Data="teamWorkload"
+                     PrimaryKey="ID"
+                     ForeignKey="ParentID"
+                     ExpansionDepth="0"
+                     RowHeight="51"
+                     RowSelection="GridSelectionMode.MultipleCascade"
+                     RowEditable="true"
+                     AllowFiltering="true"
+                     FilterMode="FilterMode.ExcelStyleFilter"
+                     Moving="true"
+                     SortingOptions="singleSort"
+                     SortingExpressions="sortingExpressions"
+                     RenderedScript="WorkloadLoadTotals"
+                     RowEditEnterScript="WorkloadKeepTotalsReadOnly"
+                     RowEditDoneScript="WorkloadRefreshTotals">
+            <IgbGridToolbar>
+                <IgbGridToolbarTitle>Team workload</IgbGridToolbarTitle>
+                <IgbGridToolbarActions>
+                    <IgbGridToolbarHiding></IgbGridToolbarHiding>
+                    <IgbGridToolbarPinning></IgbGridToolbarPinning>
+                    <IgbGridToolbarExporter ExportStartedScript="WorkloadExcludeActions"></IgbGridToolbarExporter>
+                </IgbGridToolbarActions>
+            </IgbGridToolbar>
+
+            <IgbColumn Field="Name" Header="Name" Width="324px" Pinned="true" Sortable="true" Editable="false"
+                       BodyTemplateScript="WorkloadNameTemplate"></IgbColumn>
+            <IgbColumn Field="Status" Header="Status" Width="139px" Sortable="true" Editable="false"
+                       BodyTemplateScript="WorkloadStatusTemplate"></IgbColumn>
+            <IgbColumn Field="Projects" Header="Projects" Width="150px" Sortable="true" Editable="false"
+                       BodyTemplateScript="WorkloadProjectsTemplate"></IgbColumn>
+            <IgbColumn Field="Remote" Header="Remote" DataType="GridColumnDataType.Boolean" Width="104px" Sortable="true" Editable="false"></IgbColumn>
+            <IgbColumn Field="Workload" Header="Workload" Width="176px" Sortable="true" Editable="false"
+                       FormatterScript="WorkloadFormatPercent" BodyTemplateScript="WorkloadBarTemplate"></IgbColumn>
+            <IgbColumn Field="Allocated" Header="Allocated" DataType="GridColumnDataType.Number" Width="116px" Sortable="true" Editable="true"
+                       FormatterScript="WorkloadFormatHours"></IgbColumn>
+            <IgbColumn Field="Capacity" Header="Capacity" DataType="GridColumnDataType.Number" Width="116px" Sortable="true" Editable="false"
+                       FormatterScript="WorkloadFormatHours"></IgbColumn>
+            <IgbColumn Field="WeeklyHours" Header="Weekly hours" Width="148px" Filterable="false" Editable="false"
+                       FormatterScript="WorkloadFormatWeeklyHours" BodyTemplateScript="WorkloadWeeklyHoursTemplate"></IgbColumn>
+            <IgbColumn Field="Tasks" Header="Tasks" DataType="GridColumnDataType.Number" Width="96px" Sortable="true" Editable="false"></IgbColumn>
+            <IgbColumn Field="Performance" Header="Performance" Width="164px" Sortable="true" Editable="false"
+                       FormatterScript="WorkloadFormatRating" BodyTemplateScript="WorkloadPerformanceTemplate"></IgbColumn>
+            <IgbColumn Field="Location" Header="Location" Width="132px" Sortable="true" Editable="false"
+                       BodyTemplateScript="WorkloadLocationTemplate"></IgbColumn>
+            <IgbColumn Header="Actions" Width="84px" Filterable="false" Editable="false" BodyTemplateScript="WorkloadActionsTemplate"></IgbColumn>
+
+            <IgbPaginator PerPage="50" SelectOptions="pageSizes"></IgbPaginator>
+        </IgbTreeGrid>
+    </div>
+</div>
+
+@code {
+    private const string IconCollection = "team-workload";
+
+    // Members hold their own numbers; wwwroot/events.js fills in the totals of teams and departments.
+    private readonly TeamWorkloadData teamWorkload = new TeamWorkloadData();
+
+    // Single sorting: sorting a column removes the sort of the one sorted before. Set before the
+    // initial sort, because changing the sorting options clears the sort.
+    private readonly IgbSortingOptions singleSort = new IgbSortingOptions { Mode = SortingOptionsMode.Single };
+
+    private readonly IgbSortingExpression[] sortingExpressions =
+    {
+        new IgbSortingExpression { FieldName = "Workload", Dir = SortingDirection.Desc, IgnoreCase = true }
+    };
+
+    private readonly double[] pageSizes = { 5, 10, 15, 25, 50 };
+
+    private IgbIcon iconRegistrar;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // The icons of the cell templates, registered from SVG text in their own collection.
+            await iconRegistrar.EnsureReady();
+            foreach (var icon in TeamWorkloadIcons.All)
+            {
+                await iconRegistrar.RegisterIconFromTextAsync(icon.Key, icon.Value, IconCollection);
+            }
+        }
+    }
+}
