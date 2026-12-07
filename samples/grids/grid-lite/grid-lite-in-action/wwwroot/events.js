@@ -36,11 +36,11 @@
             cellTemplate: ({ row }) => {
                 const member = row.data;
                 return el('div', { className: 'team-directory__person' },
-                    el('igc-avatar', {
-                        className: `team-directory__avatar team-directory__avatar--tone-${member.AvatarTone}`,
-                        attrs: { shape: 'circle', 'aria-hidden': 'true' },
-                        props: { initials: member.Initials }
-                    }),
+                    el('span', { className: 'team-directory__avatar-ring' },
+                        el('igc-avatar', {
+                            attrs: { shape: 'circle', 'aria-hidden': 'true' },
+                            props: { src: member.Photo }
+                        })),
                     el('div', { className: 'team-directory__person-text' },
                         el('span', { className: 'team-directory__name' }, member.Name),
                         el('a', { className: 'team-directory__email', attrs: { href: `mailto:${member.Email}` } }, member.Email)));
@@ -49,7 +49,7 @@
 
         Department: {
             cellTemplate: ({ value }) =>
-                el('span', { className: `team-directory__department team-directory__department--${value.toLowerCase()}` },
+                el('span', { className: `team-directory__department department--${value.toLowerCase()}` },
                     el('span', { className: 'team-directory__department-dot', attrs: { 'aria-hidden': 'true' } }),
                     value)
         },

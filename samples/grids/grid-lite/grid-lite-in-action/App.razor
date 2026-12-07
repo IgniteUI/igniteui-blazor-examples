@@ -6,15 +6,15 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JSRuntime
 
-@* The theme toggle switches the whole page to dark Bootstrap: the dark stylesheet overrides the page's
+@* The theme toggle switches the whole page to dark Fluent: the dark stylesheet overrides the page's
    light palette, and the theme provider gives the components inside it their dark styles. *@
 @if (isDark)
 {
-    <link href="_content/IgniteUI.Blazor/themes/dark/bootstrap.css" rel="stylesheet" />
+    <link href="_content/IgniteUI.Blazor/themes/dark/fluent.css" rel="stylesheet" />
 }
 
-<IgbThemeProvider Variant="Variant">
-    <div class="grid-lite-in-action">
+<IgbThemeProvider Theme="Theme.Fluent" Variant="Variant">
+    <div class="grid-lite-in-action @(isDark ? "grid-lite-in-action--dark" : null)">
         <section class="team-directory" aria-labelledby="team-directory-title">
             <div class="team-directory__header">
                 <h2 id="team-directory-title" class="team-directory__title">Team Directory</h2>
@@ -30,6 +30,7 @@
                         var isSelected = selectedDepartments.Contains(option.Name);
                         <IgbChip @key="option.Name"
                                  class="department-filter__chip"
+                                 Outlined="true"
                                  Selectable="true"
                                  Selected="isSelected"
                                  SelectedChanged="@(selected => ToggleDepartmentAsync(option.Name, selected))">
@@ -63,7 +64,7 @@
             {
                 <div class="team-directory__columns-bar">
                     <span class="team-directory__columns-info" aria-live="polite">@ColumnsInfo</span>
-                    <IgbChip class="department-filter__chip" Selectable="true" @bind-Selected="showAllColumns">
+                    <IgbChip class="department-filter__chip" Outlined="true" Selectable="true" @bind-Selected="showAllColumns">
                         Show all columns
                     </IgbChip>
                 </div>
@@ -315,5 +316,5 @@
     private void ToggleTheme() => isDark = !isDark;
 
     private static string DotClass(string department) =>
-        $"department-filter__dot department-filter__dot--{department.ToLowerInvariant()}";
+        $"department-filter__dot department--{department.ToLowerInvariant()}";
 }

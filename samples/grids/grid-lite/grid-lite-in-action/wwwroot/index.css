@@ -1,16 +1,36 @@
-/* Styles for the Grid Lite in Action sample, on top of the light or dark Bootstrap theme. The grid's
+/* Styles for the Grid Lite in Action sample, on top of the light or dark Fluent theme. The grid's
    cell templates render inside each cell's shadow root, which receives only document-level styles
    (the grid sets AdoptRootStyles), so this is one plain stylesheet with sample-specific class names.
-   Colors, type and sizes come from the theme's palette, type scale and size tokens, so the dark theme
-   needs no styles of its own: its palette inverts the grays. */
+   Colors, type and sizes come from the theme's palette, type scale and size tokens. */
 
+/* Sets the warn seed to orange; the theme derives the other warn shades from 500. `html:root` outranks the
+   light and dark themes' `:root`. */
+html:root {
+    --ig-warn-500: #c25e00;
+}
+
+/* Colors that take a different palette shade in light and dark. */
 .grid-lite-in-action {
+    --canvas: light-dark(var(--ig-gray-50), var(--ig-surface-900));
+    --divider: light-dark(var(--ig-gray-300), var(--ig-gray-100));
+    --row-hover: light-dark(var(--ig-gray-100), var(--ig-gray-50));
+    --control-border: light-dark(var(--ig-gray-600), var(--ig-gray-300));
+    --muted-text: light-dark(var(--ig-gray-700), var(--ig-gray-400));
+    --accent-text: light-dark(var(--ig-primary-900), var(--ig-primary-100));
+    --active-text: light-dark(var(--ig-success-700), var(--ig-success-100));
+    --grid-accent: light-dark(var(--ig-primary-500), var(--ig-primary-200));
+
     box-sizing: border-box;
     height: 100%;
     padding: 24px;
-    background: var(--ig-surface-500);
+    background: var(--canvas);
     font-family: var(--ig-font-family);
     color: var(--ig-gray-900);
+}
+
+/* Switches the light-dark() colors above. */
+.grid-lite-in-action--dark {
+    color-scheme: dark;
 }
 
 @media (max-width: 600px) {
@@ -24,9 +44,9 @@
     flex-direction: column;
     height: 100%;
     min-height: 560px;
-    border: 1px solid var(--ig-gray-300);
+    border: 1px solid var(--divider);
     border-radius: 4px;
-    background: var(--ig-gray-50);
+    background: var(--ig-surface-500);
     overflow: hidden;
 }
 
@@ -46,15 +66,13 @@
     line-height: var(--ig-h5-line-height);
 }
 
-/* Muted text is the text color at 75%, so it stays muted in dark themes too, where gray-700 is
-   nearly as light as the text. */
 .team-directory__count,
 .team-directory__columns-info,
 .team-directory__email,
 .team-directory__rating-value,
 .department-filter__count {
     font-size: var(--ig-body-2-font-size);
-    color: color-mix(in srgb, var(--ig-gray-900) 75%, transparent);
+    color: var(--muted-text);
 }
 
 /* The department filter fills the row and the theme toggle sits at its end, centered on the chips
@@ -64,7 +82,7 @@
     align-items: center;
     gap: 12px;
     padding: 10px 12px 16px 20px;
-    border-bottom: 1px solid var(--ig-gray-300);
+    border-bottom: 1px solid var(--divider);
 }
 
 .department-filter {
@@ -82,15 +100,28 @@
     font-weight: var(--ig-subtitle-2-font-weight);
 }
 
-/* Selected chips take the primary color. The text, hover and focus colors are derived from it the way
-   the chip theme derives them; everything else is the theme's. The large size eases touch. */
+/* Outlined chips on the surface with a gray border, gray-100 on hover; selected ones take a primary
+   tint, border and text. Focus lightens the background the way the chip theme does. The large size
+   eases touch. */
 .department-filter__chip {
-    --ig-chip-selected-background: var(--ig-primary-500);
-    --ig-chip-selected-text-color: hsla(from color(from var(--ig-chip-selected-background) var(--y-contrast)) h 0 l/1);
-    --ig-chip-hover-selected-background: lch(from var(--ig-chip-selected-background) calc(l + (50 - l) * 0.1 + sign(50 - l) * 5) c h);
-    --ig-chip-hover-selected-text-color: hsla(from color(from var(--ig-chip-hover-selected-background) var(--y-contrast)) h 0 l/1);
-    --ig-chip-focus-selected-background: lch(from var(--ig-chip-selected-background) calc(l + (50 - l) * 0.1 + sign(50 - l) * 7) c h);
-    --ig-chip-focus-selected-text-color: hsla(from color(from var(--ig-chip-focus-selected-background) var(--y-contrast)) h 0 l/1);
+    --ig-chip-outlined-background: var(--ig-surface-500);
+    --ig-chip-outlined-text-color: var(--ig-gray-900);
+    --ig-chip-border-color: var(--control-border);
+    --ig-chip-hover-outlined-background: var(--ig-gray-100);
+    --ig-chip-hover-outlined-text-color: var(--ig-gray-900);
+    --ig-chip-hover-border-color: var(--control-border);
+    --ig-chip-focus-outlined-background: lch(from var(--ig-chip-outlined-background) calc(l + (50 - l) * 0.1 + sign(50 - l) * 7) c h);
+    --ig-chip-focus-outlined-text-color: var(--ig-gray-900);
+    --ig-chip-focus-border-color: var(--control-border);
+    --ig-chip-selected-outlined-background: color-mix(in srgb, var(--ig-primary-500) 14%, var(--ig-surface-500));
+    --ig-chip-selected-outlined-text-color: var(--accent-text);
+    --ig-chip-selected-border-color: var(--ig-primary-500);
+    --ig-chip-hover-selected-outlined-background: color-mix(in srgb, var(--ig-primary-500) 20%, var(--ig-surface-500));
+    --ig-chip-hover-selected-outlined-text-color: var(--accent-text);
+    --ig-chip-hover-selected-border-color: var(--ig-primary-500);
+    --ig-chip-focus-selected-outlined-background: lch(from var(--ig-chip-selected-outlined-background) calc(l + (50 - l) * 0.1 + sign(50 - l) * 7) c h);
+    --ig-chip-focus-selected-outlined-text-color: var(--accent-text);
+    --ig-chip-focus-selected-border-color: var(--ig-primary-500);
     --ig-size: var(--ig-size-large);
 }
 
@@ -98,15 +129,18 @@
     color: inherit;
 }
 
-/* The theme toggle is a quiet icon in the text color rather than the primary color. The hover, focus
-   and pressed colors and the focus ring are derived from it the way the icon button theme derives them. */
+/* The theme toggle is a quiet gray-800 icon in every state, on an 8% tint of it on hover and 24% when
+   pressed. */
 .team-directory__theme-toggle {
     --ig-flat-icon-button-foreground: var(--ig-gray-800);
-    --ig-flat-icon-button-hover-foreground: lch(from var(--ig-flat-icon-button-foreground) calc(l + (50 - l) * 0.1 + sign(50 - l) * 5) c h);
-    --ig-flat-icon-button-focus-foreground: var(--ig-flat-icon-button-foreground);
-    --ig-flat-icon-button-focus-hover-foreground: var(--ig-flat-icon-button-hover-foreground);
-    --ig-flat-icon-button-active-foreground: lch(from var(--ig-flat-icon-button-foreground) calc(l + (50 - l) * 0.1 + sign(50 - l) * 10) c h);
-    --ig-flat-icon-button-shadow-color: hsl(from var(--ig-flat-icon-button-foreground) h s l/0.5);
+    --ig-flat-icon-button-hover-foreground: var(--ig-gray-800);
+    --ig-flat-icon-button-focus-foreground: var(--ig-gray-800);
+    --ig-flat-icon-button-focus-hover-foreground: var(--ig-gray-800);
+    --ig-flat-icon-button-active-foreground: var(--ig-gray-800);
+    --ig-flat-icon-button-hover-background: hsl(from var(--ig-gray-800) h s l / 0.08);
+    --ig-flat-icon-button-focus-hover-background: hsl(from var(--ig-gray-800) h s l / 0.08);
+    --ig-flat-icon-button-active-background: hsl(from var(--ig-gray-800) h s l / 0.24);
+    --ig-flat-icon-button-shadow-color: hsl(from var(--ig-gray-800) h s l / 0.5);
 }
 
 /* Shown while the layout hides columns: says how many show and offers all of them. */
@@ -117,7 +151,7 @@
     justify-content: space-between;
     gap: 8px 12px;
     padding: 8px 20px;
-    border-bottom: 1px solid var(--ig-gray-300);
+    border-bottom: 1px solid var(--divider);
 }
 
 /* The grid virtualizes rows only with a bounded height, so it fills whatever the card leaves. */
@@ -128,8 +162,17 @@
 }
 
 .team-directory__grid {
+    --ig-grid-row-odd-background: var(--ig-surface-500);
+    --ig-grid-row-even-background: var(--ig-surface-500);
+    --ig-grid-body-column-border-color-odd: var(--ig-surface-500);
+    --ig-grid-body-column-border-color-even: var(--ig-surface-500);
+    --ig-grid-body-column-hover-border-color: var(--row-hover);
+    --ig-grid-header-border-color: var(--divider);
+    --ig-grid-cell-selected-background: color-mix(in srgb, var(--grid-accent) 16%, var(--ig-surface-500));
+    --ig-grid-cell-selected-text-color: var(--ig-gray-900);
+    --ig-grid-accent-color: var(--grid-accent);
+    --ig-grid-row-hover-background: var(--row-hover);
     flex: 1 1 auto;
-    height: 100%;
     min-width: 0;
 }
 
@@ -148,28 +191,24 @@
    (https://github.com/IgniteUI/igniteui-grid-lite/issues/94). A document rule on the exported row
    part wins over that rule, so the dividers are drawn here. */
 .team-directory__grid::part(row) {
-    border-block-end: 1px solid var(--ig-gray-300);
+    border-block-end: 1px solid var(--divider);
 }
 
-/* Each department is a palette color. The pill tints it toward the row background for its fill and
-   border and shades it toward the text color for its text, like Bootstrap's subtle badges. */
-.department-filter__dot--engineering,
-.team-directory__department--engineering {
+/* Each department is a palette color. The pill tints it toward the surface for its fill and border
+   and shades it toward the text color for its text. */
+.department--engineering {
     --department: var(--ig-primary-500);
 }
 
-.department-filter__dot--finance,
-.team-directory__department--finance {
+.department--finance {
     --department: var(--ig-success-500);
 }
 
-.department-filter__dot--marketing,
-.team-directory__department--marketing {
+.department--marketing {
     --department: var(--ig-warn-500);
 }
 
-.department-filter__dot--sales,
-.team-directory__department--sales {
+.department--sales {
     --department: var(--ig-error-500);
 }
 
@@ -182,34 +221,17 @@
     padding-block: 14px;
 }
 
-.team-directory__avatar {
+/* A ring around the avatar, set off from it by a gap in the row background. */
+.team-directory__avatar-ring {
+    display: inline-flex;
     flex: none;
-}
-
-/* Avatar tones: palette colors, with the palette's contrast color for the initials. */
-.team-directory__avatar--tone-0 {
-    --ig-avatar-background: var(--ig-primary-500);
-    --ig-avatar-color: var(--ig-primary-500-contrast);
-}
-
-.team-directory__avatar--tone-1 {
-    --ig-avatar-background: var(--ig-secondary-500);
-    --ig-avatar-color: var(--ig-secondary-500-contrast);
-}
-
-.team-directory__avatar--tone-2 {
-    --ig-avatar-background: var(--ig-success-500);
-    --ig-avatar-color: var(--ig-success-500-contrast);
-}
-
-.team-directory__avatar--tone-3 {
-    --ig-avatar-background: var(--ig-error-500);
-    --ig-avatar-color: var(--ig-error-500-contrast);
+    padding: 2px;
+    border: 1px solid var(--divider);
+    border-radius: 50%;
 }
 
 .team-directory__person-text {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     min-width: 0;
 }
 
@@ -228,30 +250,14 @@
 
 .team-directory__email {
     text-decoration: none;
+
+    &:is(:hover, :focus-visible) {
+        color: var(--accent-text);
+        text-decoration: underline;
+    }
 }
 
-/* Colored text is shaded toward the text color, like the pills' text, which keeps it readable in
-   every theme, light or dark. */
-.team-directory__email:hover,
-.team-directory__email:focus-visible {
-    color: color-mix(in srgb, var(--ig-primary-500) 45%, var(--ig-gray-900));
-    text-decoration: underline;
-}
-
-.team-directory__department {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--pill-gap, 6px);
-    padding: 4px var(--pill-padding-inline, 12px);
-    border: 1px solid color-mix(in srgb, var(--department) 40%, var(--ig-gray-50));
-    border-radius: 9999px;
-    background: color-mix(in srgb, var(--department) 12%, var(--ig-gray-50));
-    color: color-mix(in srgb, var(--department) 45%, var(--ig-gray-900));
-    font-size: var(--ig-caption-font-size);
-    font-weight: var(--ig-subtitle-2-font-weight);
-    white-space: nowrap;
-}
-
+.team-directory__department,
 .team-directory__satisfaction,
 .team-directory__status {
     display: inline-flex;
@@ -260,25 +266,45 @@
     white-space: nowrap;
 }
 
+.team-directory__department {
+    gap: var(--pill-gap, 6px);
+    padding: 4px var(--pill-padding-inline, 12px);
+    border: 1px solid light-dark(color-mix(in srgb, var(--department) 25%, var(--ig-surface-500)), color-mix(in srgb, var(--department) 50%, var(--ig-surface-500)));
+    border-radius: 9999px;
+    background: light-dark(color-mix(in srgb, var(--department) 7%, var(--ig-surface-500)), color-mix(in srgb, var(--department) 20%, var(--ig-surface-500)));
+    color: color-mix(in srgb, var(--department) 40%, var(--ig-gray-900));
+    font-size: var(--ig-caption-font-size);
+    font-weight: var(--ig-subtitle-2-font-weight);
+}
+
+/* Full stars take the warn seed in both light and dark. */
+.team-directory__rating {
+    --ig-rating-symbol-full-color: var(--ig-warn-500);
+}
+
 /* The label still names the rating for assistive technology; the value next to it shows the score. */
 .team-directory__rating::part(label) {
     display: none;
 }
 
-/* Department dots show the department's color, status dots the status text's. */
+/* Department dots take the pill's text color, status dots the status text's. */
 .department-filter__dot,
 .team-directory__department-dot,
 .team-directory__status-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--department, currentColor);
+    background: currentColor;
+}
+
+.department-filter__dot {
+    color: color-mix(in srgb, var(--department) 40%, var(--ig-gray-900));
 }
 
 .team-directory__status--active {
-    color: color-mix(in srgb, var(--ig-success-500) 45%, var(--ig-gray-900));
+    color: var(--active-text);
 }
 
 .team-directory__status--inactive {
-    color: color-mix(in srgb, var(--ig-gray-900) 75%, transparent);
+    color: var(--muted-text);
 }
