@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Infragistics.Samples
 {
     // A company's workload this week: 11 departments, 22 teams and 61 members (all names and numbers are invented).
-    // Members hold their own numbers; the totals of teams and departments are left to updateTotals() in wwwroot/events.js.
+    // Members hold their own numbers; the totals of teams and departments are left to UpdateTotals() in App.razor.
     public class WorkloadItem
     {
         public int ID { get; set; }
@@ -24,7 +24,7 @@ namespace Infragistics.Samples
         public string Location { get; set; }
         /// <summary>The hours worked in each of the last 12 weeks, this week last.</summary>
         public int[] WeeklyHours { get; set; }
-        // A member's own values; updateTotals() sums them up for teams and departments.
+        // A member's own values; UpdateTotals() sums them up for teams and departments.
         /// <summary>Hours planned this week.</summary>
         public int Allocated { get; set; }
         /// <summary>Hours available each week.</summary>
@@ -32,7 +32,7 @@ namespace Infragistics.Samples
         public int Tasks { get; set; }
         /// <summary>0 to 5, in halves; a team's and a department's is the mean of their members'.</summary>
         public double Performance { get; set; }
-        // Set by updateTotals() on every row.
+        // Set by UpdateTotals() on every row.
         /// <summary>The allocated hours as a percent of the capacity.</summary>
         public int Workload { get; set; }
         /// <summary>"Available", "At capacity" or "Overloaded".</summary>

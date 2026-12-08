@@ -1,10 +1,13 @@
 @using IgniteUI.Blazor.Controls
+@implements IDisposable
+@inject IJSRuntime JS
 
 <div class="container vertical ig-typography">
     @* Registers the icons that the cell templates in wwwroot/events.js show. *@
     <IgbIcon @ref="iconRegistrar" hidden></IgbIcon>
     <div class="container vertical fill">
-        <IgbTreeGrid Class="workload-grid"
+        <IgbTreeGrid @ref="grid"
+                     Class="workload-grid"
                      Data="teamWorkload"
                      PrimaryKey="ID"
                      ForeignKey="ParentID"
@@ -17,9 +20,10 @@
                      Moving="true"
                      SortingOptions="singleSort"
                      SortingExpressions="sortingExpressions"
-                     RenderedScript="WorkloadLoadTotals"
+                     ColumnInitScript="WorkloadPinNameWhileWide"
+                     RenderedScript="WorkloadExpandRows"
                      RowEditEnterScript="WorkloadKeepTotalsReadOnly"
-                     RowEditDoneScript="WorkloadRefreshTotals">
+                     RowEditDone="SaveAllocated">
             <IgbGridToolbar>
                 <IgbGridToolbarTitle>Team workload</IgbGridToolbarTitle>
                 <IgbGridToolbarActions>
@@ -29,23 +33,23 @@
                 </IgbGridToolbarActions>
             </IgbGridToolbar>
 
-            <IgbColumn Field="Name" Header="Name" Width="324px" Pinned="true" Sortable="true" Editable="false"
+            <IgbColumn Field="Name" Header="Name" Width="324px" Sortable="true" Editable="false"
                        BodyTemplateScript="WorkloadNameTemplate"></IgbColumn>
             <IgbColumn Field="Status" Header="Status" Width="139px" Sortable="true" Editable="false"
                        BodyTemplateScript="WorkloadStatusTemplate"></IgbColumn>
             <IgbColumn Field="Projects" Header="Projects" Width="150px" Sortable="true" Editable="false"
                        BodyTemplateScript="WorkloadProjectsTemplate"></IgbColumn>
-            <IgbColumn Field="Remote" Header="Remote" DataType="GridColumnDataType.Boolean" Width="104px" Sortable="true" Editable="false"></IgbColumn>
-            <IgbColumn Field="Workload" Header="Workload" Width="176px" Sortable="true" Editable="false"
+            <IgbColumn Field="Remote" Header="Remote" DataType="GridColumnDataType.Boolean" Width="116px" Sortable="true" Editable="false"></IgbColumn>
+            <IgbColumn Field="Workload" Header="Workload" DataType="GridColumnDataType.Number" HeaderClasses="text-header" Width="176px" Sortable="true" Editable="false"
                        FormatterScript="WorkloadFormatPercent" BodyTemplateScript="WorkloadBarTemplate"></IgbColumn>
-            <IgbColumn Field="Allocated" Header="Allocated" DataType="GridColumnDataType.Number" Width="116px" Sortable="true" Editable="true"
+            <IgbColumn Field="Allocated" Header="Allocated" DataType="GridColumnDataType.Number" Width="128px" Sortable="true" Editable="true"
                        FormatterScript="WorkloadFormatHours"></IgbColumn>
-            <IgbColumn Field="Capacity" Header="Capacity" DataType="GridColumnDataType.Number" Width="116px" Sortable="true" Editable="false"
+            <IgbColumn Field="Capacity" Header="Capacity" DataType="GridColumnDataType.Number" Width="128px" Sortable="true" Editable="false"
                        FormatterScript="WorkloadFormatHours"></IgbColumn>
             <IgbColumn Field="WeeklyHours" Header="Weekly hours" Width="148px" Filterable="false" Editable="false"
                        FormatterScript="WorkloadFormatWeeklyHours" BodyTemplateScript="WorkloadWeeklyHoursTemplate"></IgbColumn>
-            <IgbColumn Field="Tasks" Header="Tasks" DataType="GridColumnDataType.Number" Width="96px" Sortable="true" Editable="false"></IgbColumn>
-            <IgbColumn Field="Performance" Header="Performance" Width="164px" Sortable="true" Editable="false"
+            <IgbColumn Field="Tasks" Header="Tasks" DataType="GridColumnDataType.Number" Width="104px" Sortable="true" Editable="false"></IgbColumn>
+            <IgbColumn Field="Performance" Header="Performance" DataType="GridColumnDataType.Number" HeaderClasses="text-header" Width="164px" Sortable="true" Editable="false"
                        FormatterScript="WorkloadFormatRating" BodyTemplateScript="WorkloadPerformanceTemplate"></IgbColumn>
             <IgbColumn Field="Location" Header="Location" Width="132px" Sortable="true" Editable="false"
                        BodyTemplateScript="WorkloadLocationTemplate"></IgbColumn>
@@ -59,8 +63,8 @@
 @code {
     private const string IconCollection = "team-workload";
 
-    // Members hold their own numbers; wwwroot/events.js fills in the totals of teams and departments.
-    private readonly TeamWorkloadData teamWorkload = new TeamWorkloadData();
+    // Members hold their own numbers; UpdateTotals() fills in the totals of teams and departments.
+    private List<WorkloadItem> teamWorkload = UpdateTotals(new TeamWorkloadData());
 
     // Single sorting: sorting a column removes the sort of the one sorted before. Set before the
     // initial sort, because changing the sorting options clears the sort.
@@ -73,12 +77,20 @@
 
     private readonly double[] pageSizes = { 5, 10, 15, 25, 50 };
 
+    private IgbTreeGrid grid;
+
     private IgbIcon iconRegistrar;
+
+    // Lets the Delete buttons of the cell templates call DeleteRow().
+    private DotNetObjectReference<App> selfReference;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
+            selfReference = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("treeGridWorkload.initialize", selfReference);
+
             // The icons of the cell templates, registered from SVG text in their own collection.
             await iconRegistrar.EnsureReady();
             foreach (var icon in TeamWorkloadIcons.All)
@@ -87,4 +99,75 @@
             }
         }
     }
+
+    // Saves the hours of the edited member and updates the totals above it.
+    private void SaveAllocated(IgbGridEditDoneEventArgs args)
+    {
+        var edited = (WorkloadItem)args.Detail.NewValue;
+        teamWorkload.Find(item => item.ID == edited.ID).Allocated = edited.Allocated;
+        RefreshTotals(teamWorkload);
+    }
+
+    // Deletes the row with the rows under it, and updates the totals above it. The grid deletes the rows
+    // as well, so that they leave its selection.
+    [JSInvokable]
+    public async Task DeleteRow(int id)
+    {
+        await grid.DeleteRowAsync(id);
+        var deleted = SubtreeIds(id).ToHashSet();
+        RefreshTotals(teamWorkload.Where(item => !deleted.Contains(item.ID)));
+        StateHasChanged();
+    }
+
+    // The ID of the row and the IDs of every row under it.
+    private IEnumerable<int> SubtreeIds(int id) =>
+        teamWorkload.Where(item => item.ParentID == id).SelectMany(item => SubtreeIds(item.ID)).Prepend(id);
+
+    // Recomputes the totals and binds them as a new list, so that the grid shows them, and sorting and
+    // filtering see the new values.
+    private void RefreshTotals(IEnumerable<WorkloadItem> items)
+    {
+        teamWorkload = UpdateTotals(items.ToList());
+    }
+
+    // "1 team", "3 teams".
+    private static string FormatCount(int count, string noun) => $"{count} {noun}{(count == 1 ? "" : "s")}";
+
+    // Fills in what the grid shows but the data leaves out: the workload and status of every row, and the
+    // allocated hours, capacity, tasks, performance and member count of each team and department, from the
+    // members under it. Runs when the data loads and again after an edit or a delete.
+    private static List<WorkloadItem> UpdateTotals(List<WorkloadItem> items)
+    {
+        // Returns the members under a row, or the row itself when it is a member.
+        List<WorkloadItem> Update(WorkloadItem item)
+        {
+            var children = items.Where(child => child.ParentID == item.ID).ToList();
+            var isMember = item.Role != null;
+            var members = isMember ? new List<WorkloadItem> { item } : children.SelectMany(Update).ToList();
+            if (!isMember)
+            {
+                item.Allocated = members.Sum(member => member.Allocated);
+                item.Capacity = members.Sum(member => member.Capacity);
+                item.Tasks = members.Sum(member => member.Tasks);
+                item.Performance = members.Count > 0
+                    ? Math.Round(members.Sum(member => member.Performance) / members.Count * 10, MidpointRounding.AwayFromZero) / 10
+                    : 0;
+                var memberCount = FormatCount(members.Count, "member");
+                item.Details = item.ParentID == -1 ? $"{FormatCount(children.Count, "team")} · {memberCount}" : memberCount;
+            }
+            item.Workload = item.Capacity > 0
+                ? (int)Math.Round((double)item.Allocated / item.Capacity * 100, MidpointRounding.AwayFromZero)
+                : 0;
+            item.Status = item.Workload > 100 ? "Overloaded" : item.Workload >= 85 ? "At capacity" : "Available";
+            return members;
+        }
+
+        foreach (var department in items.Where(item => item.ParentID == -1))
+        {
+            Update(department);
+        }
+        return items;
+    }
+
+    public void Dispose() => selfReference?.Dispose();
 }

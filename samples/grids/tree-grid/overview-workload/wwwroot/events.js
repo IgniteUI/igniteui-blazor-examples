@@ -2,41 +2,12 @@ import { registerScript, html } from './_content/IgniteUI.Blazor/api.js';
 
 // App.razor registers the icons of these templates in the "team-workload" collection.
 
-/** "1 team", "3 teams". */
-function formatCount(count, noun) {
-    return `${count} ${noun}${count === 1 ? '' : 's'}`;
-}
-
-/** Sums up one of the members' own values. */
-function sum(members, field) {
-    return members.reduce((total, member) => total + (member[field] ?? 0), 0);
-}
-
-/**
- * Fills in what the grid shows but the data leaves out: the workload and status of every row, and the
- * allocated hours, capacity, tasks, performance and member count of each team and department, from the
- * members under it. Runs when the data loads and again after an edit or a delete.
- */
-function updateTotals(items) {
-    // Returns the members under a row, or the row itself when it is a member.
-    const update = (item) => {
-        const children = items.filter((child) => child.ParentID === item.ID);
-        const members = item.Role ? [item] : children.flatMap(update);
-        if (!item.Role) {
-            item.Allocated = sum(members, 'Allocated');
-            item.Capacity = sum(members, 'Capacity');
-            item.Tasks = sum(members, 'Tasks');
-            item.Performance = members.length ? Math.round((sum(members, 'Performance') / members.length) * 10) / 10 : 0;
-            const memberCount = formatCount(members.length, 'member');
-            item.Details = item.ParentID === -1 ? `${formatCount(children.length, 'team')} · ${memberCount}` : memberCount;
-        }
-        item.Workload = item.Capacity ? Math.round(((item.Allocated ?? 0) / item.Capacity) * 100) : 0;
-        item.Status = item.Workload > 100 ? 'Overloaded' : item.Workload >= 85 ? 'At capacity' : 'Available';
-        return members;
-    };
-    items.filter((item) => item.ParentID === -1).forEach(update);
-    return items;
-}
+// App.razor hands itself over, so that the Delete buttons can delete rows from its data.
+window.treeGridWorkload = {
+    initialize(app) {
+        this.app = app;
+    }
+};
 
 function formatHours(hours) {
     return `${hours} h`;
@@ -92,22 +63,37 @@ function editRow(row) {
     });
 }
 
-/** Recomputes the totals and binds the data again, so that sorting and filtering see the new values. */
-function refreshTotals(grid) {
-    grid.data = updateTotals([...grid.data]);
-}
-
-/** Deletes the row with the rows under it, and updates the totals above it. */
+/** Deletes the row with the rows under it from the data of App.razor, which updates the totals above it. */
 function deleteRow(row) {
-    row.grid.deleteRow(row.key);
-    refreshTotals(row.grid);
+    window.treeGridWorkload.app.invokeMethodAsync('DeleteRow', row.key);
 }
 
-// The totals are filled in once the grid has the data of App.razor. Engineering (Backend and Frontend) and
-// Design (Product Design) start expanded. The first team of every other department shows its members as
-// soon as its department is expanded.
-registerScript('WorkloadLoadTotals', ({ target: grid }) => {
-    refreshTotals(grid);
+// Pins Name only while the grid is at least 600 px wide: on a narrower grid, such as on a phone, the pinned column
+// would leave no room to scroll the others into view. The first state is set as the column initializes, so that the
+// grid renders it from the start. After that, the pin changes only when the width crosses 600 px, so a pin or unpin
+// from the toolbar stays until then, and in the next frame, once the grid has taken its new width. It sets the
+// column that columnInit gives, not the Pinned parameter: after the toolbar has changed the column, the igc-column
+// element ignores pinned.
+registerScript('WorkloadPinNameWhileWide', ({ detail: column, target: grid }) => {
+    if (column.field !== 'Name') {
+        return;
+    }
+    let wide = grid.offsetWidth >= 600;
+    column.pinned = wide;
+    new ResizeObserver(([entry]) => {
+        const isWide = entry.contentRect.width >= 600;
+        if (isWide !== wide) {
+            wide = isWide;
+            requestAnimationFrame(() => {
+                column.pinned = isWide;
+            });
+        }
+    }).observe(grid);
+});
+
+// Engineering (Backend and Frontend) and Design (Product Design) start expanded. The first team of
+// every other department shows its members as soon as its department is expanded.
+registerScript('WorkloadExpandRows', ({ target: grid }) => {
     grid.expansionStates = new Map(
         ['Engineering', 'Backend', 'Frontend', 'Design', 'Product Design', 'Support', 'Growth', 'Enterprise',
             'Product Management', 'Accounting', 'Logistics', 'Talent', 'Compliance', 'IT Support']
@@ -119,8 +105,6 @@ registerScript('WorkloadLoadTotals', ({ target: grid }) => {
 registerScript('WorkloadKeepTotalsReadOnly', ({ detail }) => {
     detail.cancel = !detail.rowData.Role;
 });
-
-registerScript('WorkloadRefreshTotals', ({ target: grid }) => refreshTotals(grid));
 
 // The Actions column holds only buttons, so it is left out of the exported file.
 registerScript('WorkloadExcludeActions', ({ detail }) => {
@@ -144,7 +128,7 @@ registerScript('WorkloadNameTemplate', ({ cell }) => {
     return html`
         <div class="name">
             ${item.Photo
-                ? html`<igc-avatar class="name__avatar" shape="rounded" src=${item.Photo} alt=""></igc-avatar>`
+                ? html`<igc-avatar class="name__avatar" shape="rounded" src=${item.Photo} alt="" aria-hidden="true"></igc-avatar>`
                 : html`
                     <igc-avatar class="name__avatar name__avatar--group" shape="rounded" aria-hidden="true">
                         <igc-icon class="name__icon" name=${item.Icon} collection="team-workload"></igc-icon>
@@ -165,9 +149,12 @@ registerScript('WorkloadStatusTemplate', ({ cell }) => html`
     </div>
 `);
 
+// Screen readers read the projects as one line of text. The chips only show them: they are inert, and their labels
+// are hidden as well, because Chrome still adds the text of an inert chip to the cell.
 registerScript('WorkloadProjectsTemplate', ({ cell }) => html`
     <div class="projects">
-        ${cell.value.split(', ').map((project) => html`<igc-chip class="project-chip" outlined tabindex="-1">${project}</igc-chip>`)}
+        <span class="projects__text">${cell.value}</span>
+        ${cell.value.split(', ').map((project) => html`<igc-chip class="project-chip" outlined inert><span aria-hidden="true">${project}</span></igc-chip>`)}
     </div>
 `);
 
