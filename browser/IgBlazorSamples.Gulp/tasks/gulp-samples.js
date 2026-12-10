@@ -1153,21 +1153,13 @@ function updateCodeViewer(cb) {
             // console.log("SourceFiles " + file.Name);
 
             if (file.isRazorFile()) {
-                //var code = file.Content.replace(new RegExp('.*\@page.*\r?\n', 'g'), "");
-                var codeLines = file.Content.split('\n');
-                var codeParsed = [];
-                for (const line of codeLines) {
-                    if (line.indexOf(".Register(IgniteUIBlazor)") < 0 &&
-                        line.indexOf("@page") < 0 &&
-                        line.indexOf("@inject IIgniteUIBlazor IgniteUIBlazor") < 0) {
-                        codeParsed.push(line.trimEnd());
-                    }
-                }
-                var code = codeParsed.join('\n');
-                var exp = /(protected override void OnInitialized\(\)\n\s*{\n\s*\n\s*})/gm;
-                code = code.replace(exp, '');
-                code = code.replace(/\n\n\n/gm, '\n\n');
-                //code = code.replace(/\n\n/gm, '\n');
+                // the sample's own file, without the samples browser's routes, module registration and inlined CSS
+                var code = file.SourceContent.replace(/\r\n/g, '\n');
+                // until the samples drop them, hide an unused @page and an unused IJSRuntime injection
+                var usesJSRuntime = code.indexOf('JSRuntime.') >= 0;
+                code = code.split('\n').filter(line =>
+                    !line.trimStart().startsWith('@page ') &&
+                    (usesJSRuntime || line.indexOf('@inject IJSRuntime JSRuntime') < 0)).join('\n').trimEnd();
                 var item = new CodeViewer(file.Path, code, "razor", "razor", true);
                 contentItems.push(item);
 
