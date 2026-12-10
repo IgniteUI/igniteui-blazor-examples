@@ -69,7 +69,7 @@ class SampleSourceFile extends SampleFile {
         this.IsChanged = file.IsChanged;
 
         // remove lines with old Register(IgniteUIBlazor)
-        var oldLines = this.Content.split("\r\n");
+        var oldLines = this.Content.split(/\r?\n/);
         var newLines = [];
         for (const line of oldLines) {
             if (line.indexOf(".Register(IgniteUIBlazor)") < 0){
