@@ -84,7 +84,7 @@ class SampleSourceFile extends SampleFile {
 
             // add OnInitialized() if it is missing, and a @code block if that is missing too
             if (!/void\s+OnInitialized\(\)/.test(this.Content)) {
-                var codeBlock = /^@code\s*{[ \t]*\r?\n/m;
+                var codeBlock = /^[ \t]*@code\s*{[ \t]*\r?\n/m;
                 var codePaste = "    protected override void OnInitialized()\r\n    {\r\n    }\r\n";
                 if (codeBlock.test(this.Content)) {
                     this.Content = this.Content.replace(codeBlock, (match: string) => match + codePaste);
@@ -596,7 +596,7 @@ class Transformer {
                 if (file.Path.endsWith("Program.cs")) {
                     // getting IG modules from Program.cs
                     info.ProgramModules = [];
-                    var lines = file.Content.split("\r\n");
+                    var lines = file.Content.split(/\r?\n/);
                     for (const line of lines) {
                         var moduleIndex = line.indexOf("typeof(")
                         if (moduleIndex >= 0) {
