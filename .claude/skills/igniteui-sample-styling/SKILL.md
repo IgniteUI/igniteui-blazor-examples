@@ -27,12 +27,12 @@ color, background or border color.
 Wrong: the icon and the badge already get their colors from the theme.
 
 ```css
-igc-icon {
+.sample igc-icon {
     color: var(--ig-gray-700);
     font-size: 1.5rem;
 }
 
-igc-badge::part(base) {
+.sample igc-badge::part(base) {
     color: #fff;
 }
 ```
@@ -40,7 +40,7 @@ igc-badge::part(base) {
 Right:
 
 ```css
-igc-icon {
+.sample igc-icon {
     font-size: 1.5rem;
 }
 ```
@@ -94,12 +94,12 @@ the custom color and lets the theme decide. It does not add a rule for that them
 Wrong: a custom color, then an exception for the theme it looked wrong in.
 
 ```css
-igc-icon-button {
+.sample igc-icon-button {
     color: var(--ig-gray-700);
 }
 
 @container style(--ig-theme: indigo) {
-    igc-icon-button {
+    .sample igc-icon-button {
         color: var(--ig-gray-500);
     }
 }
@@ -108,7 +108,7 @@ igc-icon-button {
 Right: both rules removed, so the icon button keeps the theme's own color.
 
 ```css
-igc-icon-button {
+.sample igc-icon-button {
     --ig-size: var(--ig-size-small);
 }
 ```
@@ -131,8 +131,7 @@ Wrong: no container name, a rule that matches one theme, and a color inside it.
 }
 ```
 
-Right: based on `samples/inputs/combo/validation/wwwroot/index.css`. The rule comes last in the
-file, and hiding a component needs `!important` (see the [platform section](#platform-blazor)).
+Right: based on `samples/inputs/combo/validation/wwwroot/index.css`.
 
 ```css
 .container.sample {
@@ -149,7 +148,7 @@ file, and hiding a component needs `!important` (see the [platform section](#pla
 
     .type-label,
     .box-type {
-        display: none !important;
+        display: none;
     }
 }
 ```
@@ -206,53 +205,46 @@ Wrong: a second theme imported from the stylesheet, or linked from the page.
 Right: the size set through `--ig-size`, and the theme left to the picker.
 
 ```css
-igc-combo {
+.sample igc-combo {
     --ig-size: var(--ig-size-medium);
 }
 ```
 
 ## Platform: Blazor
 
-The element that Blazor renders around a component sets its own display. Hiding it needs
-`!important`, and a theme rule must come after the other `display` rules.
+A component such as `IgbCombo` or `IgbBadge` renders its `igc-` element directly, and a `class`
+given to the component lands on that element. A chart or grid, such as `IgbCategoryChart` or
+`IgbGrid`, still renders inside a `div` that takes the `class` and carries an inline `display`
+style, so a rule that hides one needs `!important`. Style the component through its CSS variables
+and through `::part()`. Look the variables up with `get_component_design_tokens`, and the parts in
+the API reference of the `igc-` element, rather than guessing them. The samples browser puts the
+sample on the same page as its own UI, so start every selector with the sample's root class, never
+a bare element or component, as [AGENTS.md](../../../AGENTS.md) describes.
 
-Wrong: the rule comes before the `display` rule it should override, and has no `!important`.
+Wrong: a bare component selector, which reaches every such component on the samples browser
+page.
 
 ```css
-@container sample not style(--ig-theme: material) {
-    .box-type {
-        display: none;
-    }
-}
-
-.state-combo {
-    display: block;
+igc-color-picker::part(color-picker) {
+    width: 100%;
 }
 ```
 
-Right: the theme rule last in the file, with `!important`.
+Right: the component's part, under the sample's root class, from
+`samples/inputs/color-picker/overview/wwwroot/index.css`.
 
 ```css
-.state-combo {
-    display: block;
-}
-
-@container sample not style(--ig-theme: material) {
-    .box-type {
-        display: none !important;
-    }
+.sample igc-color-picker::part(color-picker) {
+    width: 100%;
+    grid-template-columns: auto;
 }
 ```
 
-A component renders an `igc-` element, such as `IgbCombo` rendering `igc-combo`. Style it through
-its CSS variables and through `::part()`, and look them up with `get_component_design_tokens` rather
-than guessing them. Give the component a `class` and target it from `index.css`, as
-[AGENTS.md](../../../AGENTS.md) describes.
-
-The theme `<link>` in the sample's `wwwroot/index.html`, such as
-`_content/IgniteUI.Blazor/themes/light/bootstrap.css`, is not a forced theme. The sample needs it to
-run on its own, and in the samples browser the docs picker replaces it. Keep that one link. Do not
-link or import a theme anywhere else.
+The theme `<link>` elements in the sample's `wwwroot/index.html`, such as
+`_content/IgniteUI.Blazor/themes/light/bootstrap.css`, and on a grid page the grid theme next to it,
+such as `_content/IgniteUI.Blazor/themes/grid/light/bootstrap.css`, are not a forced theme. The
+sample needs them to run on its own, and in the samples browser the docs picker replaces them. Keep
+the theme links the page has. Do not link or import a theme anywhere else.
 
 The samples browser puts the `ig-typography` class on `<body>`, but a sample also runs on its own,
 so put the class on the sample root when the sample uses a typography class.
@@ -264,7 +256,6 @@ Components, React and Blazor. The repo configures it for VS Code in `.vscode/mcp
 Claude Code in `.mcp.json`, both starting it with `npx -y igniteui-theming igniteui-theming-mcp`.
 If its tools are not available, ask the user to enable the server and reload the editor.
 
-- Call `detect_platform` once first, or pass `blazor` as the platform.
 - Look up the CSS variables of a component with `get_component_design_tokens` instead of guessing
   their names.
 - Look up a palette color with `get_color`, for example `{ color: "success", variant: "500" }`,
