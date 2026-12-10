@@ -214,7 +214,7 @@ registerScript('JazzAwardTemplate', ({ cell }) => (cell.value
             ${cell.value}
         </igc-chip>
     `
-    : html``));
+    : html`<span class="award--none">No awards</span>`));
 
 registerScript('JazzFormatTemplate', ({ cell }) => html`
     <div class="format-chips">
