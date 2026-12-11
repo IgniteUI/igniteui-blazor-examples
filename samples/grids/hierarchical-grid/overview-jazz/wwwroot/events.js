@@ -4,6 +4,24 @@ import { registerScript, html } from './_content/IgniteUI.Blazor/api.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+/** The theme's colour variants of the style and award chips; Vocal Jazz and Nominated keep the default chip. */
+const chipVariants = {
+    'Afro Jazz': 'warning',
+    'Cool Jazz': 'primary',
+    'Latin Jazz': 'danger',
+    'Jazz Fusion': 'success',
+    'Grammy winner': 'warning'
+};
+
+/** The theme's colour variants of the status and song type dots. */
+const dotVariants = {
+    'On Tour': 'success',
+    'In Studio': 'info',
+    'On Break': 'warning',
+    Vocal: 'success',
+    Instrumental: 'info'
+};
+
 /** "Nov 5 – Dec 19, 2026"; the start takes its own year when the tour runs into the next one. */
 function formatTourDates(start, end) {
     const day = (date) => `${MONTHS[date.getMonth()]} ${date.getDate()}`;
@@ -118,12 +136,12 @@ registerScript('JazzArtistTemplate', ({ cell }) => {
 });
 
 registerScript('JazzStyleTemplate', ({ cell }) => html`
-    <igc-chip class="style-chip" data-style=${cell.value} outlined tabindex="-1">${cell.value}</igc-chip>
+    <igc-chip class="style-chip" .variant=${chipVariants[cell.value]} outlined tabindex="-1">${cell.value}</igc-chip>
 `);
 
 registerScript('JazzStatusTemplate', ({ cell }) => html`
     <div class="status">
-        <igc-badge class="status__dot" data-status=${cell.value} dot aria-hidden="true"></igc-badge>
+        <igc-badge class="status__dot" .variant=${dotVariants[cell.value]} dot aria-hidden="true"></igc-badge>
         <span class="status__text">${cell.value}</span>
     </div>
 `);
@@ -209,7 +227,7 @@ registerScript('JazzAlbumTemplate', ({ cell }) => {
 
 registerScript('JazzAwardTemplate', ({ cell }) => (cell.value
     ? html`
-        <igc-chip class="award-chip" data-award=${cell.value} outlined tabindex="-1">
+        <igc-chip class="award-chip" data-award=${cell.value} .variant=${chipVariants[cell.value]} outlined tabindex="-1">
             <igc-icon slot="prefix" name="star" collection="material" aria-hidden="true"></igc-icon>
             ${cell.value}
         </igc-chip>
@@ -250,7 +268,7 @@ registerScript('JazzTitleTemplate', ({ cell }) => html`
 
 registerScript('JazzTypeTemplate', ({ cell }) => html`
     <div class="status">
-        <igc-badge class="status__dot" data-type=${cell.value} dot aria-hidden="true"></igc-badge>
+        <igc-badge class="status__dot" .variant=${dotVariants[cell.value]} dot aria-hidden="true"></igc-badge>
         <span class="status__text">${cell.value}</span>
     </div>
 `);
