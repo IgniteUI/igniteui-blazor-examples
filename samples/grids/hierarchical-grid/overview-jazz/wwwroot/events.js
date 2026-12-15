@@ -53,11 +53,6 @@ function formatRating(rating) {
     return rating.toFixed(1);
 }
 
-/** The five star icons of a rating in halves. */
-function ratingStars(rating) {
-    return [1, 2, 3, 4, 5].map((star) => (rating >= star ? 'star' : rating >= star - 0.5 ? 'star_half' : 'star_border'));
-}
-
 /** "WK" for "Wanjiru Kamau". */
 function initials(name) {
     return name.split(' ').map((part) => part[0]).join('');
@@ -128,8 +123,8 @@ registerScript('JazzArtistTemplate', ({ cell }) => {
                 ? html`<igc-avatar class="artist__avatar" shape="circle" src=${artist.Photo} alt=""></igc-avatar>`
                 : html`<igc-avatar class="artist__avatar" shape="circle" initials=${initials(artist.Artist)} aria-hidden="true"></igc-avatar>`}
             <div class="artist__text">
-                <span class="artist__name">${artist.Artist}</span>
-                <span class="artist__instrument">${artist.Instrument}</span>
+                <span class="artist__name ig-typography__subtitle-2">${artist.Artist}</span>
+                <span class="artist__instrument ig-typography__caption">${artist.Instrument}</span>
             </div>
         </div>
     `;
@@ -155,7 +150,7 @@ registerScript('JazzTourDatesTemplate', ({ cell }) => {
                 <span>${formatTourDates(new Date(artist.TourStart), new Date(artist.TourEnd))}</span>
             </div>
         `
-        : html`<span class="tour-dates tour-dates--none">No dates announced</span>`;
+        : html`<span class="tour-dates tour-dates--none ig-typography__caption">No dates announced</span>`;
 });
 
 registerScript('JazzGrammyAwardsTemplate', ({ cell }) => {
@@ -163,7 +158,7 @@ registerScript('JazzGrammyAwardsTemplate', ({ cell }) => {
     return html`
         <div class="two-lines">
             <span class="two-lines__primary">${formatCount(artist.GrammyWins, 'win')}</span>
-            <span class="two-lines__secondary">${formatCount(artist.GrammyNominations, 'nomination')}</span>
+            <span class="two-lines__secondary ig-typography__caption">${formatCount(artist.GrammyNominations, 'nomination')}</span>
         </div>
     `;
 });
@@ -173,14 +168,14 @@ registerScript('JazzMonthlyListenersTemplate', ({ cell }) => {
     return html`
         <div class="two-lines">
             <span class="two-lines__primary">${formatListeners(artist.MonthlyListeners)}</span>
-            <span class="two-lines__secondary">${formatListenersChange(artist.ListenersChange)}</span>
+            <span class="two-lines__secondary ig-typography__caption">${formatListenersChange(artist.ListenersChange)}</span>
         </div>
     `;
 });
 
 registerScript('JazzRatingTemplate', ({ cell }) => html`
     <div class="rating" role="img" aria-label=${`Rated ${formatRating(cell.value)} out of 5`}>
-        ${ratingStars(cell.value).map((star) => html`<igc-icon class="rating__star" data-star=${star} name=${star} collection="material"></igc-icon>`)}
+        <igc-rating class="rating__stars" value=${cell.value} readonly inert></igc-rating>
         <span class="rating__value" aria-hidden="true">${formatRating(cell.value)}</span>
     </div>
 `);
@@ -218,8 +213,8 @@ registerScript('JazzAlbumTemplate', ({ cell }) => {
                 ? html`<igc-avatar class="album__cover" shape="rounded" src=${album.Cover} alt=""></igc-avatar>`
                 : html`<igc-avatar class="album__cover" shape="rounded" aria-hidden="true"><igc-icon name="album" collection="material"></igc-icon></igc-avatar>`}
             <div class="album__text">
-                <span class="album__name">${album.Album}</span>
-                <span class="album__label">${album.Label}</span>
+                <span class="album__name ig-typography__subtitle-2">${album.Album}</span>
+                <span class="album__label ig-typography__caption">${album.Label}</span>
             </div>
         </div>
     `;
@@ -232,7 +227,7 @@ registerScript('JazzAwardTemplate', ({ cell }) => (cell.value
             ${cell.value}
         </igc-chip>
     `
-    : html`<span class="award--none">No awards</span>`));
+    : html`<span class="award--none ig-typography__caption">No awards</span>`));
 
 registerScript('JazzFormatTemplate', ({ cell }) => html`
     <div class="format-chips">
@@ -262,7 +257,7 @@ registerScript('JazzAlbumActionsTemplate', ({ cell }) => {
 registerScript('JazzTitleTemplate', ({ cell }) => html`
     <div class="song-title">
         <igc-icon name="music_note" collection="material" aria-hidden="true"></igc-icon>
-        <span class="song-title__text">${cell.value}</span>
+        <span class="song-title__text ig-typography__subtitle-2">${cell.value}</span>
     </div>
 `);
 

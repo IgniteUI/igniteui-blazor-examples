@@ -14,21 +14,21 @@ https://dl.infragistics.com/x/css//samples/
     --ig-icon-size: 18px;
 }
 
-/* The search renders in the toolbar's custom content, whose end margin is meant to separate it from the actions. */
-igc-grid-toolbar .igx-grid-toolbar__custom-content {
-    margin-inline-end: 0;
-}
-
-.artist-search {
+/*
+ * The search renders in the toolbar's custom content, which ends with a 1rem margin that separates it
+ * from the toolbar's actions. This toolbar has none, so the search takes the margin back.
+ */
+.jazz-grid .artist-search {
     --ig-size: var(--ig-size-small);
     width: 280px;
+    margin-inline-end: -1rem;
 }
 
-.artist-search igc-icon {
+.jazz-grid .artist-search igc-icon {
     --ig-icon-size: 20px;
 }
 
-.artist-search__clear[hidden] {
+.jazz-grid .artist-search__clear[hidden] {
     display: none;
 }
 
@@ -36,7 +36,7 @@ igc-grid-toolbar .igx-grid-toolbar__custom-content {
  * The clear button takes the colour of the input's suffix, as an icon there does. Flat icon buttons
  * are primary-coloured in some themes.
  */
-.artist-search__clear {
+.jazz-grid .artist-search__clear {
     --ig-flat-icon-button-foreground: currentColor;
     --ig-flat-icon-button-hover-foreground: currentColor;
     --ig-flat-icon-button-focus-foreground: currentColor;
@@ -44,141 +44,128 @@ igc-grid-toolbar .igx-grid-toolbar__custom-content {
     --ig-flat-icon-button-active-foreground: currentColor;
 }
 
-.artist,
-.album,
-.status,
-.tour-dates,
-.rating,
-.song-title,
-.likes {
+.jazz-grid .artist,
+.jazz-grid .album,
+.jazz-grid .status,
+.jazz-grid .tour-dates,
+.jazz-grid .rating,
+.jazz-grid .song-title,
+.jazz-grid .likes {
     display: flex;
     align-items: center;
     min-width: 0;
 }
 
-.artist,
-.album {
+.jazz-grid .artist,
+.jazz-grid .album {
     gap: 16px;
 }
 
-.artist__avatar,
-.album__cover {
+.jazz-grid .artist__avatar,
+.jazz-grid .album__cover {
     --ig-avatar-size: 40px;
     flex: none;
 }
 
-.artist__text,
-.album__text,
-.two-lines {
+.jazz-grid .artist__text,
+.jazz-grid .album__text,
+.jazz-grid .two-lines {
     display: flex;
     flex-direction: column;
     min-width: 0;
 }
 
-.artist__name,
-.artist__instrument,
-.album__name,
-.album__label,
-.status__text,
-.tour-dates span,
-.song-title__text,
-.two-lines span {
+.jazz-grid .artist__name,
+.jazz-grid .artist__instrument,
+.jazz-grid .album__name,
+.jazz-grid .album__label,
+.jazz-grid .status__text,
+.jazz-grid .tour-dates span,
+.jazz-grid .song-title__text,
+.jazz-grid .two-lines span {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
-/* The subtitle 2 type style of the theme. */
-.artist__name,
-.album__name,
-.song-title__text {
-    font-family: var(--ig-subtitle-2-font-family, var(--ig-font-family));
-    font-size: var(--ig-subtitle-2-font-size);
-    font-weight: var(--ig-subtitle-2-font-weight);
-    line-height: var(--ig-subtitle-2-line-height);
-    letter-spacing: var(--ig-subtitle-2-letter-spacing);
+/* The design draws the names a shade darker than the other cell text. */
+.jazz-grid .artist__name,
+.jazz-grid .album__name,
+.jazz-grid .song-title__text {
     color: var(--ig-gray-900);
 }
 
-/* The caption type style of the theme, a shade lighter than the text. */
-.artist__instrument,
-.album__label,
-.two-lines__secondary,
-.tour-dates--none,
-.award--none {
-    font-family: var(--ig-caption-font-family, var(--ig-font-family));
-    font-size: var(--ig-caption-font-size);
-    font-weight: var(--ig-caption-font-weight);
-    line-height: var(--ig-caption-line-height);
-    letter-spacing: var(--ig-caption-letter-spacing);
+/* The design draws the secondary lines a shade lighter than the other cell text. */
+.jazz-grid .artist__instrument,
+.jazz-grid .album__label,
+.jazz-grid .two-lines__secondary,
+.jazz-grid .tour-dates--none,
+.jazz-grid .award--none {
     color: var(--ig-gray-700);
 }
 
 /*
- * The default chips keep a surface fill, also on hover and focus, so that they stay visible on a
- * selected cell. The theme draws its outlined colour variants without a fill.
+ * The design fills the outlined chips with the surface colour, also on hover and focus, so that they
+ * stay visible on a selected cell. The theme draws its outlined colour variants without a fill, so
+ * only the default chips take it.
  */
-.style-chip,
-.award-chip {
+.jazz-grid .style-chip,
+.jazz-grid .award-chip {
     --ig-size: var(--ig-size-medium);
     --ig-chip-outlined-background: var(--ig-surface-500);
     --ig-chip-hover-outlined-background: var(--ig-surface-500);
     --ig-chip-focus-outlined-background: var(--ig-surface-500);
 }
 
-/* The winner's star: a dark amber on a light surface and a lighter one on a dark surface. */
-.award-chip[data-award="Grammy winner"] igc-icon {
+/*
+ * The design draws the winner's star in amber: a dark shade on a light surface and a lighter one on a
+ * dark surface.
+ */
+.jazz-grid .award-chip[data-award="Grammy winner"] igc-icon {
     color: light-dark(var(--ig-warn-900), var(--ig-warn-300));
 }
 
-.format-chips {
+.jazz-grid .format-chips {
     display: flex;
     gap: 8px;
 }
 
-.format-chip {
+.jazz-grid .format-chip {
     --ig-size: var(--ig-size-medium);
 }
 
-.status {
+.jazz-grid .status {
     gap: 8px;
 }
 
-.status__dot {
+.jazz-grid .status__dot {
     --ig-badge-dot-size: 10px;
     --ig-badge-elevation: var(--ig-elevation-0);
 }
 
-.tour-dates,
-.song-title,
-.likes {
+.jazz-grid .tour-dates,
+.jazz-grid .song-title,
+.jazz-grid .likes {
     gap: 8px;
 }
 
-.tour-dates igc-icon,
-.likes igc-icon {
+.jazz-grid .tour-dates igc-icon,
+.jazz-grid .likes igc-icon {
     color: var(--ig-gray-700);
 }
 
-.rating {
-    gap: 2px;
+/* The small rating has the design's 18px stars. */
+.jazz-grid .rating__stars {
+    --ig-size: var(--ig-size-small);
 }
 
-.rating__star {
-    color: var(--ig-warn-500);
-}
-
-.rating__star[data-star="star_border"] {
-    color: var(--ig-gray-600);
-}
-
-.rating__value {
+.jazz-grid .rating__value {
     margin-inline-start: 6px;
     color: var(--ig-gray-700);
 }
 
-/* A neutral bar: the popularity is a measure, not a state. */
-.popularity {
+/* The design draws the bar in gray-700: the popularity is a measure, not a state. */
+.jazz-grid .popularity {
     --ig-linear-bar-fill-color-default: var(--ig-gray-700);
 
     width: 100%;
@@ -186,11 +173,11 @@ igc-grid-toolbar .igx-grid-toolbar__custom-content {
 
 /*
  * Centred across the whole cell, padding included: two stock icon buttons can be wider than the
- * cell's content box. Flat icon buttons are primary-coloured in some themes, which fades on hovered
- * and selected rows, so the icons take the colour of the text, and a favorite's heart the secondary
- * colour, a lighter shade of it on a dark surface.
+ * cell's content box. The design draws the icons in the text colour, where some themes make flat
+ * icon buttons primary, which fades on hovered and selected rows. A favorite's heart takes the
+ * secondary colour, a lighter shade of it on a dark surface.
  */
-.actions {
+.jazz-grid .actions {
     --ig-size: var(--ig-size-medium);
 
     display: flex;
@@ -200,7 +187,7 @@ igc-grid-toolbar .igx-grid-toolbar__custom-content {
     gap: 4px;
 }
 
-.actions igc-icon-button {
+.jazz-grid .actions igc-icon-button {
     --action-color: var(--ig-gray-900);
     --ig-flat-icon-button-foreground: var(--action-color);
     --ig-flat-icon-button-hover-foreground: var(--action-color);
@@ -211,7 +198,7 @@ igc-grid-toolbar .igx-grid-toolbar__custom-content {
     flex: none;
 }
 
-.actions .actions__favorite[aria-pressed="true"] {
+.jazz-grid .actions .actions__favorite[aria-pressed="true"] {
     --action-color: light-dark(var(--ig-secondary-500), var(--ig-secondary-200));
 }
 
