@@ -1,9 +1,9 @@
 # Contributing
 
-This repository holds the Ignite UI for Blazor samples: the standalone sample apps under `samples/`, which the documentation embeds, and the samples browser under `browser/`, which lists them all. To contribute:
+This repository holds the Ignite UI for Blazor samples: the sample apps under `samples/`, which the documentation embeds, and the samples browser under `browser/`, which lists them all. To contribute:
 
 1. Create a branch, or fork the repository (see [Branches](#branches) for where to branch from).
-2. Make the change and build every sample you add or change (`dotnet build` on its `BlazorClientApp.csproj`; `dotnet run` serves it at http://localhost:4200). No checks run on pull requests in this repository, so the local build is the check.
+2. Make the change, then build and run every sample you add or change. A sample folder holds only its sources. `node scripts/sample-project.mjs run <group>/<component>/<sample>` generates the git-ignored project files and serves the sample with `dotnet watch run`. `node scripts/sample-project.mjs generate <sample>` generates them without running it, so you can `dotnet build` in the folder. A pull request runs only `node scripts/sample-project.mjs check`, which fails if project files or readmes are committed in a sample folder, so the local build is the check that a sample works.
 3. Open a pull request that references the issue you're working on.
 
 The pull request is reviewed and tested before it's merged.
