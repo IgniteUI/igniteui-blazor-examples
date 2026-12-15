@@ -128,15 +128,12 @@ class SampleInfo {
     // public SampleImportFiles: string[];
 
     public IsComplete: boolean;
-    public SampleReadMe: string;       // content of ReadMe.md file generated for /samples/maps/geo-map/binding-csv-points/
     // public SampleFilePaths: string[];  // relative paths to files in sample folder: /samples/maps/geo-map/binding-csv-points/
     // public SampleFileNames: string[];  // names of files in sample folder: /samples/maps/geo-map/binding-csv-points/
     public SourceFiles: SampleFile[];
     public SourceRazorFile: SampleSourceFile;
     public PublicFiles_JS: SampleFile[];
     public PublicFiles_CSS: SampleFile[];
-    public PublicIndexFile: SampleFile;
-    public ProjectFile: SampleFile;
     public ProgramModules: string[];
     public DataFilesCount: number = 0;
 
@@ -621,11 +618,6 @@ class Transformer {
             } else if (file.isPublicJS()) {
                 info.PublicFiles_JS.push(file);
 
-            } else if (file.Name.indexOf(".csproj") > 0) {
-                info.ProjectFile = file;
-
-            } else if (file.Name.indexOf("index.html") >= 0) {
-                info.PublicIndexFile = file;
             }
             // info.SourceFiles.push(file);
             // info.SampleFileNames.push(parts[parts.length - 1]);
@@ -633,18 +625,17 @@ class Transformer {
         return info;
     }
 
+    // returns a path relative to the gulp folder, e.g. ../../samples/inputs/chip/overview;
+    // the repository root is two levels up, whatever the checkout folder is named
     public static getRelative(path: string): string {
-        // let path = filePath;
-        if (path.indexOf(igConfig.RepositoryName) > -1) {
-            path = path.split(igConfig.RepositoryName)[1];
-            path = path.split("\\").join("/");
-            // return "." + path;
-            return "../.." + path;
-            // return path;
+        const nodePath = require('path');
+        const root = nodePath.resolve(process.cwd(), '../..');
+        const relative = nodePath.relative(root, nodePath.resolve(path));
+        if (relative.startsWith('..') || nodePath.isAbsolute(relative)) {
+            console.log("failed on getRelative " + path);
+            return path;
         }
-
-        console.log("failed on getRelative " + path);
-        return path;
+        return "../../" + relative.split("\\").join("/");
     }
 
     public static getFileName(relativePath: string): string {
@@ -684,54 +675,6 @@ class Transformer {
         return content;
     }
 
-
-    // generates content of readme file for a given sample based on provided template of readme file
-    public static updateReadme(sample: SampleInfo, template: string): string {
-
-        // let ComponentGroup = "maps";
-        // let ComponentFolder = "geo-map";
-        // let SampleFolderName = "binding-csv-points";
-        // let sampleFile = "MapBindingDataCSV.razor";
-
-        let readMe = template + "";
-        // replacing variables with values that were generated while processing each sample:
-        readMe = Strings.replaceAll(readMe, "{SandboxUrlView}", sample.SandboxUrlView);
-        readMe = Strings.replaceAll(readMe, "{SandboxUrlEdit}", sample.SandboxUrlEdit);
-
-        readMe = Strings.replaceAll(readMe, "{ComponentFolder}", sample.ComponentFolder);
-        readMe = Strings.replaceAll(readMe, "{ComponentGroup}", sample.ComponentGroup);
-        readMe = Strings.replaceAll(readMe, "{ComponentName}", sample.ComponentName);
-
-        // readMe = Strings.replaceAll(readMe, "{SampleFolderPath}", sample.SampleFolderPath);
-        readMe = Strings.replaceAll(readMe, "{SampleFolderPath}", sample.SampleFolderPath);
-        readMe = Strings.replaceAll(readMe, "{SampleFolderName}", sample.SampleFolderName);
-        readMe = Strings.replaceAll(readMe, "{SampleRoute}", sample.SampleRouteNew);
-        readMe = Strings.replaceAll(readMe, "{SampleDisplayName}", sample.SampleDisplayName);
-        readMe = Strings.replaceAll(readMe, "{SampleFileName}", sample.SampleFileName);
-        readMe = Strings.replaceAll(readMe, "{SampleFilePath}", sample.SampleFilePath);
-        readMe = Strings.replaceAll(readMe, "{SampleFileSourcePath}", sample.SourceRazorFile.Path);
-        readMe = Strings.replaceAll(readMe, "{SampleFileSourceCode}", sample.SourceRazorFile.Content);
-
-        readMe = Strings.replaceAll(readMe, "{DocsUrl}", sample.DocsUrl);
-
-        readMe = Strings.replaceAll(readMe, "{RepositoryWarning}", igConfig.RepositoryWarning);
-        readMe = Strings.replaceAll(readMe, "{RepositoryUrl}", igConfig.RepositoryUrl);
-        readMe = Strings.replaceAll(readMe, "{RepositoryPath}", igConfig.RepositoryPath);
-        readMe = Strings.replaceAll(readMe, "{RepositoryBranch}", igConfig.RepositoryBranch);
-        readMe = Strings.replaceAll(readMe, "{RepositoryOrg}", igConfig.RepositoryOrg);
-        readMe = Strings.replaceAll(readMe, "{RepositoryName}", igConfig.RepositoryName);
-
-        readMe = Strings.replaceAll(readMe, "{PlatformCode}", igConfig.PlatformCode);
-        readMe = Strings.replaceAll(readMe, "{PlatformName}", igConfig.PlatformName);
-
-        readMe = Strings.replaceAll(readMe, "{BrowserHostUrl}", igConfig.BrowserHostUrl);
-        readMe = Strings.replaceAll(readMe, "{BrowserRootPath}", igConfig.BrowserRootPath);
-
-        // console.log("====== ReadMe.md File =======================");
-        // console.log(readMe);
-        // console.log("====== ReadMe.md File =======================");
-        return readMe;
-    }
 
     public static getRoutingGroups(samples: SampleInfo[]): SampleGroup[] {
         let componentsMap = new Map<string, SampleComponent>();

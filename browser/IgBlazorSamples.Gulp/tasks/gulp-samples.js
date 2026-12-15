@@ -210,12 +210,10 @@ function getSamples(cb) {
                     sampleFolder + "/App.razor",
                     sampleFolder + "/Components/*",
                     sampleFolder + "/**/*.cs",
-                    sampleFolder + "/*.csproj",
                     sampleFolder + "/wwwroot/*.js",
 					// this file has been added to SB since it needs to be in a particular location (directly under wwwroot) for import to work
 					'!' + sampleFolder + "/wwwroot/BlazorFastDownloadFile.js",
                     sampleFolder + "/wwwroot/*.css",
-                    sampleFolder + "/wwwroot/index.html",
                  // sampleFolder + "/wwwroot/*",
             // '!' + sampleFolder + "/wwwroot/index.html",
             //   '!' + sampleFolder + "/wwwroot/index.css",
@@ -535,80 +533,7 @@ function copySamplesToClientCI(cb) {
     copySamplePages(cb,   "../../browser/IgBlazorSamples.Client");
 } exports.copySamplesToClientCI = copySamplesToClientCI;
 
-function updateReadme(cb) {
 
-    var changeFilesCount = 0;
-    var template = fs.readFileSync("../../templates/sample/ReadMe.md", "utf8");
-    for (const sample of samples) {
-
-        if (sample.SourceFiles !== undefined &&
-            sample.SourceFiles.length > 0) {
-                
-            let readmePath = sampleOutputFolder + sample.SampleFolderPath + "/ReadMe.md";
-            makeDirectoryFor(readmePath);
-            
-            let readmeNewFile = Transformer.updateReadme(sample, template);
-            let readmeOldFile = ""; 
-            if (fs.existsSync(readmePath)) {
-                readmeOldFile = fs.readFileSync(readmePath).toString(); 
-            }
-
-            if (readmeNewFile !== readmeOldFile) {
-                console.log('UPDATED: ' + readmePath)
-                changeFilesCount++;
-                fs.writeFileSync(readmePath, readmeNewFile);
-            }  
-        }
-    }
-    
-    if (changeFilesCount > 0) {
-        console.log('WARNING: you must commit above ' + changeFilesCount + ' readme files in a pull request')
-    }
-
-    cb();
-} exports.updateReadme = updateReadme;
-
-// updating .csproj files for all samples using a template project
-function updateProjects(cb) {
-
-    // del.sync("../../samples/**/css/open-iconic/README.md", {force:true});
-    // del.sync("../../samples/**/css/open-iconic/BlazorClientApp.sln", {force:true});
-    // del.sync("../../samples/**/css/open-iconic/BlazorClientApp.csproj", {force:true});
-    // del.sync("../../samples/**/css/open-iconic/_Imports.razor", {force:true});
-    // del.sync("../../samples/**/css/open-iconic/Program.cs", {force:true});
-    // del.sync("../../samples/**/css/open-iconic/wwwroot", {force:true});
-    // del.sync("../../samples/**/css/open-iconic/Properties", {force:true});
-
-    // getting content of Project file from templates
-    let templateProject = fs.readFileSync("../../templates/sample/BlazorClientApp.csproj");
-
-    gulp.src(["../../samples/**/*.csproj"])
-    // .pipe(flatten({ "includeParents": -1 }))
-    .pipe(es.map(function(file, fileCallback) {
-        let fileDir = Transformer.getRelative(file.dirname);
-
-        if (file.dirname.indexOf("wwwroot") > 0 ||
-            file.dirname.indexOf("Pages") > 0 ||
-            file.dirname.indexOf("Services") > 0) {
-            log("ERROR invalid project location: " + file.dirname)
-        } else {
-            let filePath = fileDir + "/" + file.basename;
-            // let filePath = file.dirname + "/" + file.basename;
-            let oldContent = file.contents.toString();
-            var newContent = templateProject + '';
-            if (newContent !== oldContent) {
-                fs.writeFileSync(filePath, newContent);
-                log('updated project: ' + filePath);
-                // file.contents = new Buffer(newContent);
-            }
-        }
-        // send the updated file down the pipe
-        fileCallback(null, file);
-    }))
-    .on("end", function() {
-        cb();
-    });
-} exports.updateProjects = updateProjects;
 
 
 // updating IG blazor versions in .csproj files for all samples
@@ -653,17 +578,8 @@ function updateIG(cb) {
     let updatedPackages = 0; 
     var packagePaths = [
         '../../browser/**/*.csproj', // browser
-        '../../samples/**/*.csproj', // all samples
-        '../../templates/sample/*.csproj', // copied by new samples and updateProjects
-        // NOTE comment out above line and uncomment below line(s) to update only a subset of samples
-        // '../../samples/charts/**/*.csproj',
-        // '../../samples/gauges/**/*.csproj',
-        // '../../samples/gauges/bullet-graph/**/*.csproj',
-
-        // excluding node modules
-        '!../../samples/**/node_modules/**/*.csproj',
-        '!../../samples/**/node_modules/**',
-        '!../../samples/**/node_modules',
+        // samples have no project files of their own: scripts/sample-project.mjs generates them from this template
+        '../../templates/project/*.csproj',
     ];
         
     var expectedTarget = 'net' + dotNetTarget;
@@ -954,103 +870,6 @@ function logSandboxUrls(cb) {
     cb();
 } exports.logSandboxUrls = logSandboxUrls;
 
-function copyTemplates(cb) {
-
-    // del.sync("../../samples/**/.gitignore", {force:true});
-
-    var sampleSource = [
-        // '../../samples/charts/category-chart/**/*.md',
-        // '../../samples/charts/data-chart/**/*.md',
-        // '../../samples/charts/doughnut-chart/**/*.md',
-        // '../../samples/charts/financial-chart/**/*.md',
-        // '../../samples/charts/pie-chart/**/*.md',
-        // '../../samples/charts/sparkline/**/*.md',
-        // '../../samples/charts/tree-map/**/*.md',
-        // '../../samples/charts/zoomslider/**/*.md',
-        // '../../samples/maps/**/*.md',
-        '../../samples/gauges/bullet-graph/**/*.md',
-        '../../samples/gauges/linear-gauge/**/*.md',
-        '../../samples/gauges/radial-gauge/**/*.md',
-        // '../../samples/grids/**/*.md',
-        '../../samples/layouts/**/*.md',
-        // excluding *.md in node_modules sub folders
-        // '../../samples/excel/excel-library/**/*.md',
-        // '../../samples/excel/spreadsheet/**/*.md',
-        "!" + '/**/node_modules/**/*.md',
-    ];
-
-    var sampleLocations = [];
-    // del.sync("./sample-test-files/**/*.*", {force:true});
-
-    gulp.src(sampleSource)
-    // .pipe(gSort( { asc: false } ))
-    .pipe(es.map(function(sampleFile, sampleCallback) {
-
-        // let sampleFolder = '../.' + Transformer.getRelative(sampleFile.dirname);
-        let sampleFolder = Transformer.getRelative(sampleFile.dirname);
-        // console.log('copyTemplates ' + sampleFile.dirname + '   ' + sampleFile.basename);
-        // log('copyTemplates ' + sampleFile.dirname + '   ' + sampleFolder);
-        // // log(sampleFolder);
-        sampleLocations.push(sampleFolder);
-
-        // let sampleFiles = [];
-        // gulp.src([sampleFolder + "/**"])
-        // .pipe(flatten({ "includeParents": -1 }))
-        // // .pipe(gSort( { asc: false } ))
-        // .pipe(es.map(function(file, fileCallback) {
-        //     console.log('getSamples ' + file.basename);
-        //     // let fileDir = Transformer.getRelative(file.dirname);
-        //     // sampleFiles.push(fileDir + "/" + file.basename);
-        //     fileCallback(null, file);
-        // }))
-        // .on("end", function() {
-        //     // log(sampleFolder);
-
-        //     // let sampleInfo = Transformer.getSampleInfo(samplePackage, sampleFiles);
-        //     // samples.push(sampleInfo);
-
-        //     sampleCallback(null, sampleFile);
-        // });
-
-        sampleCallback(null, sampleFile);
-    }))
-    .on("end", function() {
-        // Transformer.sort(samples);
-        // Transformer.process(samples);
-
-        // console.log('copyTemplates found ' + sampleLocations.length + " samples");
-
-        // .pipe(gulp.dest('../samples/charts/category-chart/annotations'))
-
-        for (const location of sampleLocations) {
-            console.log('copyTemplates to ' + location);
-            gulp.src([
-                // '../../templates/sample/**',
-                '../../templates/sample/**/*',
-                // '../../templates/sample/.gitignore',
-                // '../../templates/sample/.gitignore',
-                // '../../templates/sample/wwwroot/*.*',
-                // '../../templates/sample/Properties/*.*'
-            ]) // , { base: 'sample' }
-            // .pipe(es.map(function(templateFile, templateCallback) {
-            //     let templateFolder = '.' + Transformer.getRelative(templateFile.dirname);
-            //     console.log('updateSamples found ' + templateFolder + "  " + templateFile.basename);
-            //     templateCallback(null, templateFile);
-            // }))
-            .pipe(gulp.dest(location))
-        }
-
-        console.log('copyTemplates to ' + sampleLocations.length + " samples");
-
-        // let last = samples[samples.length - 1];
-        // log('package name ' + last.PackageFileContent.name);
-        // last.PackageDependencies = Transformer.getDependencies(last);
-        // log('packages \n' + last.PackageFileContent.dependencies);
-        // log('dependencies: \n' + last.PackageDependencies);
-
-        cb();
-    });
-} exports.copyTemplates = copyTemplates;
 
 function logSampleNames(cb) {
     let sampleNames = [];
@@ -1097,33 +916,6 @@ function removeSamplePages(cb) {
     cb();
 } exports.removeSamplePages = removeSamplePages;
 
-function renameProjects(cb) {
-
-    var sourceFiles = [
-        igConfig.SamplesCopyPath + '/**/BlazorClientApp.csproj',
-        igConfig.SamplesCopyPath + '/**/BlazorClientApp.sln'
-        // igConfig.SamplesCopyPath + '/charts/category-chart/annotations/BlazorClientApp.csproj',
-        // igConfig.SamplesCopyPath + '/charts/category-chart/annotations/BlazorClientApp.sln'
-    ];
-
-    gulp.src(sourceFiles, {allowEmpty: true})
-    .pipe(rename({
-        basename: 'BlazorClient'
-    }))
-    // .pipe(rename(function (file) {
-    //   file.dirname += "/folder";
-    //   file.basename = "BlazorClient";
-    //   file.extname = ".md";
-    // }))
-    .pipe(gulp.dest(function (file) { return file.base; }))
-    .on("end", function() {
-        log("renaming done" )
-
-        del.sync(sourceFiles, {force:true});
-        cb();
-    });
-
-} exports.renameProjects = renameProjects;
 
 function updateCodeViewer(cb) {
 
@@ -1221,12 +1013,6 @@ function updateCodeViewer(cb) {
                     contentItems.push(item);
                 // }
             }
-        }
-
-        if (sample.PublicIndexFile !== undefined) {
-            var file = sample.PublicIndexFile;
-            var item = new CodeViewer(file.Path, file.Content, "html", "html", true);
-            // contentItems.push(item);
         }
 
         content += JSON.stringify(contentItems, null, '  ');

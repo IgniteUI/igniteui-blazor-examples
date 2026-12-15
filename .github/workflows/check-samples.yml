@@ -1,0 +1,26 @@
+name: Check samples
+
+# Sample folders hold only sources: scripts/sample-project.mjs generates their
+# project files. This fails when project files or readmes are committed in one,
+# e.g. by an export from igniteui-xplat-examples that writes a full project.
+
+on:
+  pull_request:
+    branches: [vnext, master]
+    paths:
+      - 'samples/**'
+      - 'scripts/sample-project.mjs'
+      - '.github/workflows/check-samples.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check-sample-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/sample-project.mjs check

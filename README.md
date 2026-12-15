@@ -37,10 +37,7 @@ This repository contains over 300 examples on how to use [Ignite UI for Blazor](
 [Date Picker](https://www.infragistics.com/blazorsite/components/editors/date-picker),
 [Multi-Column Combobox](https://www.infragistics.com/blazorsite/components/editors/multi-column-combobox)
 
-You can run each sample project individually from the [./samples](./samples) folder or you can browse all samples in one website from the [./browser](./browser) folder.
-<!-- In addition, you can run each sample on Code Sandbox website by clicking on the `Edit on CodeSandbox` button in a readme file of sample project, e.g.
-
-[./samples/charts/category-chart/overview/README.md](./samples/charts/category-chart/overview/README.md) -->
+You can run each sample individually from the [./samples](./samples) folder or you can browse all samples in one website from the [./browser](./browser) folder.
 
 
 ## Preview
@@ -60,19 +57,19 @@ git clone https://github.com/IgniteUI/igniteui-blazor-examples.git
 
 ## Running Individual Sample
 
-Note, this repo is targeting .NET 8.0 and Visual Studio 2022. VS 2019 does not support .NET 8.0.
+The samples target .NET 10 and need the .NET 10 SDK and Node.js. A sample folder holds only the sample's sources. A script generates the project files that make it runnable (`BlazorClientApp.csproj`, `BlazorClientApp.sln`, `Properties/launchSettings.json`, `_Imports.razor` and `wwwroot/index.html`) from [./templates/project](./templates/project). These files are git-ignored.
 
 - check out the **master** branch
 
-- in VS 2022, open a solution file from the [./samples](./samples) folder, e.g.
+- from the repository root, generate the sample's project files and run it, e.g.:
 
-[./samples/charts/category-chart/overview/BlazorClientApp.csproj](./samples/charts/category-chart/overview/BlazorClientApp.csproj)
+```
+node scripts/sample-project.mjs run charts/category-chart/overview
+```
 
-- right click solution and select **Restore NuGet Packages** menu item
+- wait until the build is completed and then open [http://localhost:4200](http://localhost:4200) in your browser
 
-- click **Debug** menu and select **Start Debugging** or press **F5** key
-
-- Wait until the build is completed and then open [http://localhost:4200](http://localhost:4200) in your browser
+To open a sample in Visual Studio instead, run `node scripts/sample-project.mjs generate charts/category-chart/overview` and open the generated `BlazorClientApp.sln` in that folder. `generate` with no sample generates every sample's project. `clean` deletes the generated files, along with `bin` and `obj`.
 
 At this point, you should see a website with a single example of [Ignite UI for Blazor](https://infragistics.com/blazorsite/components/general-getting-started.html) component.
 
@@ -117,7 +114,7 @@ NOTE Do NOT find replace version of packages in package.json files.
 - run `cd browser/IgBlazorSamples.Gulp` command
 - run `npm install --legacy-peer-deps` command
 - run the `gulp updateIG` command
-- create AND merge a pull request with changes in all *.csproj files in this repository, including `templates/sample/BlazorClientApp.csproj`: new samples start from it and `gulp updateProjects` copies it over every sample's project, so it must carry the current versions
+- create AND merge a pull request with the changed *.csproj files: the browser projects and `templates/project/BlazorClientApp.csproj`, from which every sample's project is generated
 - create 2nd pull request with similar changes in `/editor-templates/Blazor/main-template/BlazorClientApp.csproj` of the [igniteui-xplat-examples](https://github.com/IgniteUI/igniteui-xplat-examples) repository.
 - also update version in yml files: `/azure-pipelines/build-pipeline-client.yml` and `/azure-pipelines/build-pipeline-server.yml` in the `igVersion` parameter.
 

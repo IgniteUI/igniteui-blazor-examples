@@ -13,15 +13,9 @@ exports.getSamples = getSamples = gulp.series(
     sb.getSamples,
 );
 
-exports.updateReadme = updateReadme = gulp.series(
-    sb.getSamples,
-    sb.updateReadme,
-);
-
 exports.updateSamples = updateSamples = gulp.series(
     // sb.lintSamples,
     sb.getSamples,
-    sb.updateReadme,
     // sb.updatePackages,
     // sb.updateIndex,
     sb.updateSharedFiles,
@@ -46,11 +40,6 @@ exports.lintRazorFiles = lintRazorFiles = gulp.series(
 //     sb.getSamples,
 //     sb.updateReadme,
 // );
-
-exports.updateProjects = updateProjects = gulp.series(
-    // sb.getSamples,
-    sb.updateProjects,
-);
 
 // exports.updateSharedFiles = updateSharedFiles = gulp.series(
 //     sb.getSamples,
@@ -86,7 +75,6 @@ exports.copySamplesToClient = copySamplesToClient = gulp.series(
     sb.getSamples,
     sb.copySamplesToClient,
     sb.updateCodeViewer,
-    sb.updateReadme,
 );
 exports.updateBrowser = updateBrowser = copySamplesToClient;
 
@@ -96,7 +84,6 @@ exports.copySamplesToClientCI = copySamplesToClientCI = gulp.series(
     sb.getSamples,
     sb.copySamplesToClientCI,
     sb.updateCodeViewer,
-    sb.updateReadme,
 );
 
 exports.cleanupSampleBrowsers = cleanupSampleBrowsers = gulp.series(
@@ -105,7 +92,6 @@ exports.cleanupSampleBrowsers = cleanupSampleBrowsers = gulp.series(
 
 exports.logSampleNames = sb.logSampleNames;
 exports.removeSamplePages = sb.removeSamplePages;
-exports.renameProjects = sb.renameProjects;
 
 exports.convert = getSamples = gulp.series(
     sb.getSamples,
@@ -129,10 +115,6 @@ exports.logRoutes = logRoutes = gulp.series(
 //     sb.getSamples,
 //     sb.logSandboxUrls,
 // );
-
-exports.copyTemplates = copyTemplates = gulp.series(
-    sb.copyTemplates,
-);
 
 
 var gt = require('./tasks/gulp-tests.js')

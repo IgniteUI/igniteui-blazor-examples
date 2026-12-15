@@ -23,4 +23,10 @@ In this folder, you will find stand-alone **samples** on how to use the [IgniteU
 
 ## Instructions
 
-Navigate to sub-folders to get more information about each sample. Also, you can run each sample on Code Sandbox website by clicking on the **Edit on CodeSandbox** button in a readme file of sample project, .e.g. [./samples/charts/category-chart/overview/README.md](./samples/charts/category-chart/overview/README.md)
+Each folder holds the sources of one sample: `App.razor`, `Program.cs`, its data classes and its `wwwroot` styles and scripts. To run a sample, generate its project files from the repository root and start it, e.g.:
+
+```
+node scripts/sample-project.mjs run charts/category-chart/overview
+```
+
+See [Running Individual Sample](../README.md#running-individual-sample) for details.
