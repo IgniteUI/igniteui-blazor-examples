@@ -29,7 +29,8 @@ namespace Infragistics.Samples
                 typeof(IgbBadgeModule),
                 typeof(IgbChipModule),
                 typeof(IgbIconButtonModule),
-                typeof(IgbLinearProgressModule)
+                typeof(IgbLinearProgressModule),
+                typeof(IgbRatingModule)
             );
 
             await builder.Build().RunAsync();

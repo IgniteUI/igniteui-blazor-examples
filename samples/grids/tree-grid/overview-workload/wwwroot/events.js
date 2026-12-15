@@ -9,6 +9,13 @@ window.treeGridWorkload = {
     }
 };
 
+/** The theme's colour variants of the status dots. */
+const dotVariants = {
+    Available: 'success',
+    'At capacity': 'warning',
+    Overloaded: 'danger'
+};
+
 function formatHours(hours) {
     return `${hours} h`;
 }
@@ -25,10 +32,9 @@ function formatWeeklyHours(hours) {
     return hours.join(', ');
 }
 
-/** The five stars of a rating rounded to a half. */
-function ratingStars(rating) {
-    const halves = Math.round(rating * 2) / 2;
-    return [1, 2, 3, 4, 5].map((star) => (halves >= star ? 'full' : halves >= star - 0.5 ? 'half' : 'empty'));
+/** A rating rounded to a half star, as the design draws it. */
+function roundToHalf(rating) {
+    return Math.round(rating * 2) / 2;
 }
 
 /** A bar's height in percent of the chart, which shows 0 to 150 % of the row's capacity. */
@@ -135,8 +141,8 @@ registerScript('WorkloadNameTemplate', ({ cell }) => {
                     </igc-avatar>
                 `}
             <div class="name__text">
-                <span class="name__primary">${item.Name}</span>
-                <span class="name__secondary">${item.Role ?? item.Details}</span>
+                <span class="name__primary ig-typography__subtitle-2">${item.Name}</span>
+                <span class="name__secondary ig-typography__caption">${item.Role ?? item.Details}</span>
             </div>
         </div>
     `;
@@ -144,7 +150,7 @@ registerScript('WorkloadNameTemplate', ({ cell }) => {
 
 registerScript('WorkloadStatusTemplate', ({ cell }) => html`
     <div class="status">
-        <igc-badge class="status__dot" data-status=${cell.value} dot outlined aria-hidden="true"></igc-badge>
+        <igc-badge class="status__dot" .variant=${dotVariants[cell.value]} dot outlined aria-hidden="true"></igc-badge>
         <span class="status__text">${cell.value}</span>
     </div>
 `);
@@ -177,12 +183,7 @@ registerScript('WorkloadWeeklyHoursTemplate', ({ cell }) => {
 
 registerScript('WorkloadPerformanceTemplate', ({ cell }) => html`
     <div class="rating" role="img" aria-label=${`Rated ${formatRating(cell.value)} out of 5`}>
-        ${ratingStars(cell.value).map((star) => html`
-            <span class="rating__star" data-star=${star}>
-                <igc-icon class="rating__outline" name="star_border" collection="team-workload"></igc-icon>
-                <igc-icon class="rating__fill" name="star" collection="team-workload"></igc-icon>
-            </span>
-        `)}
+        <igc-rating class="rating__stars" value=${roundToHalf(cell.value)} readonly inert></igc-rating>
         <span class="rating__value" aria-hidden="true">${formatRating(cell.value)}</span>
     </div>
 `);
