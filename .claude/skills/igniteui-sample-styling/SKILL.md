@@ -60,7 +60,7 @@ Wrong: a hand-made text style with its own size, weight and color.
 ```
 
 ```css
-.group-title {
+.sample .group-title {
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--ig-gray-800);
@@ -78,7 +78,7 @@ Right: the theme's typography class, and the sample label caption kept as it is.
 
 ```css
 /* the sample label caption, deliberate in every sample */
-.state-label {
+.sample .state-label {
     font: 400 13px / 20px "Aktiv Grotesk", sans-serif;
     letter-spacing: 0.3px;
     color: var(--ig-gray-600);
@@ -115,11 +115,13 @@ color, the first rule goes too.
     --ig-flat-icon-button-hover-foreground: var(--ig-gray-700);
     --ig-flat-icon-button-focus-foreground: var(--ig-gray-700);
     --ig-flat-icon-button-focus-hover-foreground: var(--ig-gray-700);
+    --ig-flat-icon-button-active-foreground: var(--ig-gray-700);
 }
 ```
 
-The color goes through the icon button's own variables, with its hover and focus states (rule 5).
-`color` on `igc-icon-button` does not reach the icon: the button sets the icon's color itself.
+The color goes through the icon button's own variables, with its hover, focus and active states
+(rule 5). `color` on `igc-icon-button` does not reach the icon: the button sets the icon's color
+itself.
 
 ### 4. Layout may change by theme only when the theme changes what the sample can show
 
@@ -132,7 +134,7 @@ Wrong: no container name, a rule that matches one theme, and a color inside it.
 
 ```css
 @container style(--ig-theme: fluent) {
-    .box-type {
+    .sample .box-type {
         display: none;
         border-color: var(--ig-gray-400);
     }
@@ -150,12 +152,12 @@ Right: based on `samples/inputs/combo/validation/wwwroot/index.css`.
 /* the box type looks like the border type outside the Material theme, so the other themes show
    the border type alone, without the type labels */
 @container sample not style(--ig-theme: material) {
-    .states {
+    .sample .states {
         grid-template-columns: repeat(3, minmax(0, 17.4375rem));
     }
 
-    .type-label,
-    .box-type {
+    .sample .type-label,
+    .sample .box-type {
         display: none;
     }
 }
@@ -172,8 +174,8 @@ color that the palette does not have, use the nearest palette shade and report i
 Use the first of these that gives the design's color:
 
 1. The component's own option, such as `variant="success"` on a badge. It needs no CSS.
-2. The component's CSS variable, set to a palette variable, together with its hover and focus
-   variables.
+2. The component's CSS variable, set to a palette variable, together with its hover, focus and
+   active variables.
 3. `color` or `background` on the sample's own elements and icons.
 
 Gray shades invert in a dark theme, so one gray shade reads in both modes. The other families keep
