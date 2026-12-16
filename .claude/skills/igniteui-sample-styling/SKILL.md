@@ -94,13 +94,13 @@ not add a rule for that theme.
 Wrong: a custom color, then an exception for the theme it looked wrong in.
 
 ```css
-.sample igc-icon-button {
-    color: var(--ig-gray-700);
+.sample igc-icon-button[variant="flat"] {
+    --ig-flat-icon-button-foreground: var(--ig-gray-700);
 }
 
 @container style(--ig-theme: indigo) {
-    .sample igc-icon-button {
-        color: var(--ig-gray-500);
+    .sample igc-icon-button[variant="flat"] {
+        --ig-flat-icon-button-foreground: var(--ig-gray-500);
     }
 }
 ```
@@ -110,10 +110,16 @@ shade reads in every theme, because gray inverts in a dark theme. When the desig
 color, the first rule goes too.
 
 ```css
-.sample igc-icon-button {
-    color: var(--ig-gray-700);
+.sample igc-icon-button[variant="flat"] {
+    --ig-flat-icon-button-foreground: var(--ig-gray-700);
+    --ig-flat-icon-button-hover-foreground: var(--ig-gray-700);
+    --ig-flat-icon-button-focus-foreground: var(--ig-gray-700);
+    --ig-flat-icon-button-focus-hover-foreground: var(--ig-gray-700);
 }
 ```
+
+The color goes through the icon button's own variables, with its hover and focus states (rule 5).
+`color` on `igc-icon-button` does not reach the icon: the button sets the icon's color itself.
 
 ### 4. Layout may change by theme only when the theme changes what the sample can show
 
