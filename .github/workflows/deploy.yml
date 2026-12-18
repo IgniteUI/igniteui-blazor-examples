@@ -1,0 +1,51 @@
+name: Deploy
+
+# Deploys the Blazor WebAssembly samples browser (blazor-client, the app the Blazor docs embed)
+# to S3 behind CloudFront: vnext to staging, master to production. IgniteUI/igniteui-actions
+# checks this run, then builds this commit and deploys it;
+on:
+  push:
+    branches:
+      - vnext
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/vnext' || github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get a token for igniteui-actions
+        id: app-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ secrets.IGNITEUI_GITHUB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.IGNITEUI_GITHUB_APP_PRIVATE_KEY }}
+          owner: IgniteUI
+          repositories: igniteui-actions
+          # A dispatch needs only this; without it the token gets every permission the App has.
+          permission-contents: write
+
+      # igniteui-actions decides the repository, branch and commit from this run, not from the payload.
+      - name: Start the deploy in IgniteUI/igniteui-actions
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          APP: blazor-client
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          script: |
+            await github.rest.repos.createDispatchEvent({
+              owner: 'IgniteUI',
+              repo: 'igniteui-actions',
+              event_type: 'igniteui-samples-s3-cd',
+              client_payload: {
+                app: process.env.APP,
+                run_id: String(context.runId),
+                repository: context.repo.owner + '/' + context.repo.repo,
+                calling_branch: context.ref,
+                sha: context.sha,
+              },
+            });

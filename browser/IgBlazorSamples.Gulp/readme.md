@@ -14,7 +14,7 @@ It also writes the navigation (`wwwroot/toc.json`) and the code viewer files (`w
 
 `copySamplesToServer` copies the samples into `IgBlazorSamples.Server` the same way, inserting the script tags into `Pages/_Host.cshtml`, and writes its `toc.json`. It doesn't write the code viewer files or regenerate the readmes; `updateReadme` does the latter on its own.
 
-Both tasks also rewrite the host page's `<base href>`: `/` here, `/blazor-client/` in the `*CI` variants that the deployment pipelines run.
+Both tasks also rewrite the host page's `<base href>`: `/` here, `/blazor-client/` in the `*CI` variants; the deployment build in igniteui-actions runs `copySamplesToClientCI`.
 
 The copied pages, data classes and scripts, `toc.json` and the code viewer files are git-ignored. The host pages and the samples' `ReadMe.md` files are tracked: commit the regenerated `ReadMe.md` files and the script list in `IgBlazorSamples.Client/wwwroot/index.html` together with the sample they belong to.
 
