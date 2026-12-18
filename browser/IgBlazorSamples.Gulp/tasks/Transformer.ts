@@ -13,6 +13,8 @@ let igConfig = require('./gulp-config.js')
 // log('loaded');
 class SampleFile {
     public Content: string;
+    // Content as read from the sample folder, before the samples browser changes it
+    public SourceContent: string;
     public Name: string;
     public Path: string;
     public Parent: string;
@@ -20,6 +22,7 @@ class SampleFile {
 
     constructor() {
         this.Content = "";
+        this.SourceContent = "";
         this.Path = "";
         this.Name = "";
         this.IsChanged = false;
@@ -66,7 +69,7 @@ class SampleSourceFile extends SampleFile {
         this.IsChanged = file.IsChanged;
 
         // remove lines with old Register(IgniteUIBlazor)
-        var oldLines = this.Content.split("\r\n");
+        var oldLines = this.Content.split(/\r?\n/);
         var newLines = [];
         for (const line of oldLines) {
             if (line.indexOf(".Register(IgniteUIBlazor)") < 0){
@@ -75,16 +78,20 @@ class SampleSourceFile extends SampleFile {
         }
         this.Content = newLines.join("\r\n");
 
-        // add OnInitialized() if it is missing
-        if (this.Content.indexOf("OnInitialized()") < 0) {
-            var codeReplace = "@code {\r\n";
-            var codePaste   = "    protected override void OnInitialized()\r\n    {\r\n    }\r\n";
-            this.Content = this.Content.replace(codeReplace, codeReplace + codePaste);
-        }
-
         // add lines with new Register(IgniteUIBlazor)
         if (modules !== undefined && modules.length > 0) {
             // console.log("update " + this.Path + " modules: " + (modules.join(','));
+
+            // add OnInitialized() if it is missing, and a @code block if that is missing too
+            if (!/void\s+OnInitialized\(\)/.test(this.Content)) {
+                var codeBlock = /^[ \t]*@code\s*{[ \t]*\r?\n/m;
+                var codePaste = "    protected override void OnInitialized()\r\n    {\r\n    }\r\n";
+                if (codeBlock.test(this.Content)) {
+                    this.Content = this.Content.replace(codeBlock, (match: string) => match + codePaste);
+                } else {
+                    this.Content = this.Content.replace(/\s+$/, "") + "\r\n\r\n@code {\r\n" + codePaste + "}\r\n";
+                }
+            }
 
             // adding IG injection if it is missing
             var codeUsingIG  = "@using IgniteUI.Blazor.Controls";
@@ -95,12 +102,12 @@ class SampleSourceFile extends SampleFile {
             }
 
             // inserting IG modules from Program.CS to App.razor file
-            var moduleReplace = "OnInitialized()\r\n    {";
+            var moduleReplace = /void\s+OnInitialized\(\)\s*{/;
             var moduleInsert = "\r\n";
             for (const module of modules) {
                 moduleInsert += "        " + module + ".Register(IgniteUIBlazor);\r\n"
             }
-            this.Content = this.Content.replace(moduleReplace, moduleReplace + moduleInsert);
+            this.Content = this.Content.replace(moduleReplace, (match: string) => match + moduleInsert);
         }
     }
 }
@@ -572,6 +579,7 @@ class Transformer {
                 file.isPublicCSS() ||
                 file.isPublicJS() ) {
                 file.Content = transFS.readFileSync(filePath, "utf8");
+                file.SourceContent = file.Content;
                 // console.log("pro file " + file.Path + "   " + file.Name);
             }
 
@@ -588,7 +596,7 @@ class Transformer {
                 if (file.Path.endsWith("Program.cs")) {
                     // getting IG modules from Program.cs
                     info.ProgramModules = [];
-                    var lines = file.Content.split("\r\n");
+                    var lines = file.Content.split(/\r?\n/);
                     for (const line of lines) {
                         var moduleIndex = line.indexOf("typeof(")
                         if (moduleIndex >= 0) {
